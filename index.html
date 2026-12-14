@@ -258,6 +258,34 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
 .toci.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:600}
 .toci span{flex:1;min-width:0}
 .toci small{flex:none;color:var(--mut);font-size:.78rem}
+.sacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.srow.col{flex-direction:column;align-items:stretch;gap:10px}
+.srow-top{display:flex;align-items:center;gap:12px}
+.sbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:.74rem;font-weight:600;background:color-mix(in srgb,var(--acc) 12%,var(--bg));color:var(--acc)}
+.sbadge.ok{background:color-mix(in srgb,#16a34a 15%,var(--bg));color:#16a34a}
+.sbadge.mut{background:var(--bg);color:var(--mut);border:1px solid var(--bd)}
+#syncdiff{width:min(94vw,520px);max-height:88vh;overflow:auto}
+#syncdiff .sd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#syncdiff .sd-head h3{margin:0;font-size:1.05rem}
+.sd-meta{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;font-size:.82rem;line-height:1.7;color:var(--mut);margin-bottom:10px}
+.sd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.sd-stat{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 11px;display:grid;gap:2px}
+.sd-stat b{font-size:.86rem}
+.sd-stat small{font-size:.76rem;color:var(--mut)}
+.sd-list{max-height:220px;overflow:auto;border:1px solid var(--bd);border-radius:12px;padding:6px;background:var(--bg);display:grid;gap:4px;margin-bottom:10px}
+.sd-item{padding:7px 9px;border-radius:8px;background:var(--card);font-size:.82rem;line-height:1.5;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sd-tag{flex:none;font-size:.72rem;padding:2px 7px;border-radius:99px;font-weight:600}
+.sd-tag.add{background:#16a34a22;color:#16a34a}
+.sd-tag.upd{background:#2563eb22;color:#3b82f6}
+.sd-tag.del{background:#e5334a22;color:#e5334a}
+.sd-opts{display:grid;gap:6px;margin-bottom:10px}
+.chk{display:flex;align-items:center;gap:8px;font-size:.86rem;cursor:pointer}
+.chk input{width:auto;margin:0;accent-color:var(--acc)}
+.sfield{display:grid;gap:4px;margin-top:8px}
+.sfield label{font-size:.8rem;color:var(--mut);font-weight:600}
+.sfield input{margin:0}
+.sbtn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sbtn-row .btn{min-width:110px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="lgb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512"><stop offset="0" stop-color="#ff6a7f"/><stop offset=".55" stop-color="#e5334a"/><stop offset="1" stop-color="#7a2bd6"/></linearGradient>
@@ -306,6 +334,10 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 20z"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15.4-6.36L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.4 6.36L21 16"/><path d="M21 21v-5h-5"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-13"/><path d="M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M5 20h14"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1m-7.6 6.5 7.6 4.1"/></symbol>
 </defs></svg>
 <header><h1><svg class="i logo"><use href="#i-logo"/></svg>مسار</h1><button class="ib" id="tm" aria-label="الوضع"></button><button class="ib acc" id="add" aria-label="إضافة"><svg class="i"><use href="#i-plus"/></svg></button></header>
 <div id="sbw"><div class="tbar"><div id="sb"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="ابحث في المكتبة…" autocomplete="off" enterkeyhint="search"><button id="qc" hidden aria-label="مسح"><svg class="i"><use href="#i-close"/></svg></button></div><button class="ib" id="qf" aria-label="المفضلة فقط"><svg class="i"><use href="#i-star"/></svg></button><button class="ib" id="vw" aria-label="طريقة العرض"><svg class="i"><use href="#i-bars"/></svg></button></div></div>
@@ -329,6 +361,15 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
   <div class="srow wrap"><span class="sico"><svg class="i"><use href="#i-contrast"/></svg></span><div class="slbl"><b>لون القراءة</b><small>خلفية صفحات الكتاب</small></div><div class="seg" id="s-rm"><button class="swb" data-v="light"><i class="dot" style="background:#fff"></i>عادي</button><button class="swb" data-v="sepia"><i class="dot" style="background:#efe6cf"></i>ورقي</button><button class="swb" data-v="dark"><i class="dot" style="background:#1f1f27"></i>ليلي</button></div></div>
   <div class="srow"><span class="sico"><svg class="i"><use href="#i-bookopen"/></svg></span><div class="slbl"><b>طريقة العرض</b><small>التمرير العمودي أو تقليب الصفحات</small></div><div class="seg" id="s-rv"><button class="swb" data-v="scroll"><svg class="i"><use href="#i-rows"/></svg>تمرير</button><button class="swb" data-v="page"><svg class="i"><use href="#i-bookopen"/></svg>صفحات</button></div></div>
   <div class="srow"><span class="sico"><svg class="i"><use href="#i-globe"/></svg></span><div class="slbl"><b>اتجاه الكتاب</b><small>اتجاه تقليب الصفحات</small></div><div class="seg" id="s-rd"><button class="swb" data-v="rtl">عربي</button><button class="swb" data-v="ltr">أجنبي</button></div></div>
+ </div></div>
+ <div class="sgrp"><div class="sgrp-t"><svg class="i"><use href="#i-sync"/></svg><span>النسخ الاحتياطي والمزامنة (SQLite)</span></div><div class="scard">
+  <div class="srow col">
+   <div class="srow-top"><span class="sico"><svg class="i"><use href="#i-db"/></svg></span><div class="slbl"><b>قاعدة بيانات SQLite (.sqlite)</b><small id="s-sqlstat">تصدير ومشاركة كل الإعدادات والقوائم والكتب والتقدّم في ملف واحد أو استيراده ومقارنة التغييرات</small></div></div>
+   <div class="sacts"><button class="sact" id="s-sqlexp"><svg class="i"><use href="#i-down"/></svg><span>تصدير</span></button><button class="sact" id="s-sqlshr"><svg class="i"><use href="#i-share"/></svg><span>مشاركة</span></button><button class="sact" id="s-sqlimp"><svg class="i"><use href="#i-upload"/></svg><span>استيراد ومقارنة</span></button></div>
+  </div>
+  <div class="srow"><span class="sico"><svg class="i"><use href="#i-book"/></svg></span><div class="slbl"><b>تضمين ملفات الكتب (PDF)</b><small>حفظ ملفات الكتب نفسها داخل قاعدة البيانات (الأغلفة وتقدّم القراءة تُحفظ دائمًا)</small></div><button class="tgl" id="s-sbooks" role="switch" aria-checked="false" aria-label="تضمين ملفات الكتب (PDF)"></button></div>
+  <div class="srow"><span class="sico"><svg class="i"><use href="#i-video"/></svg></span><div class="slbl"><b>تضمين الفيديوهات والصوتيات المحلية</b><small>حفظ ملفات الفيديو والصوت المنزّلة والمحلية داخل قاعدة البيانات (القوائم والتقدّم تُحفظ دائمًا)</small></div><button class="tgl" id="s-svids" role="switch" aria-checked="false" aria-label="تضمين الفيديوهات والصوتيات المحلية"></button></div>
+  <div class="srow"><span class="sico"><svg class="i"><use href="#i-edit"/></svg></span><div class="slbl"><b>اسم هذا الجهاز</b><small id="s-devlbl">—</small></div><button class="sact" id="s-devbtn"><span>تغيير</span></button></div>
  </div></div>
  <div class="sgrp"><div class="sgrp-t"><svg class="i"><use href="#i-folder"/></svg><span>التخزين والمكتبة</span></div><div class="scard">
   <div class="srow"><span class="sico"><svg class="i"><use href="#i-folder"/></svg></span><div class="slbl"><b>محتوى المكتبة</b><small id="s-stat">—</small></div></div>
@@ -399,10 +440,66 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
 <div id="dlbar" hidden><div class="dlt"><span id="dlt"></span><button class="ib" id="dlx" aria-label="إلغاء التنزيل"><svg class="i"><use href="#i-close"/></svg></button></div><div class="dlbg"><i id="dlp"></i></div></div>
 <div id="cmenu" class="pop" hidden><button class="mi ed" id="cm-edit"><svg class="i"><use href="#i-edit"/></svg> تعديل الاسم</button><button class="mi dn" id="cm-del"><svg class="i"><use href="#i-trash"/></svg> حذف</button></div>
 <div id="offb" hidden>لا يوجد اتصال بالإنترنت. الكتب والمحتوى المحلي (المنزّل) يعملان، أما يوتيوب فيحتاج اتصالًا.</div>
+<input type="file" id="sqlfi" accept=".sqlite,.sqlite3,.db,application/x-sqlite3,application/vnd.sqlite3" hidden>
+<dialog id="syncdiff">
+ <div class="sd-head"><h3>مقارنة التغييرات والتحديثات</h3><button class="ib" id="sd-close" type="button" aria-label="إغلاق"><svg class="i"><use href="#i-close"/></svg></button></div>
+ <div class="sd-meta" id="sd-meta"></div>
+ <div class="sd-grid" id="sd-grid"></div>
+ <div class="sd-list" id="sd-list"></div>
+ <div class="sd-opts">
+  <label class="chk"><input type="checkbox" id="sd-c-set" checked><span>الإعدادات والمظهر</span></label>
+  <label class="chk"><input type="checkbox" id="sd-c-pl" checked><span>القوائم والفيديوهات وتقدّم المشاهدة</span></label>
+  <label class="chk"><input type="checkbox" id="sd-c-bk" checked><span>الكتب والمجلدات وتقدّم القراءة</span></label>
+  <label class="chk"><input type="checkbox" id="sd-c-bpdf" checked><span>ملفات الكتب المرفقة (PDF)</span></label>
+  <label class="chk"><input type="checkbox" id="sd-c-vmed" checked><span>ملفات الفيديو والصوت المرفقة</span></label>
+  <div class="sfield" style="margin-top:4px"><label>عند التعارض بين جهازين:</label>
+   <select id="sd-policy" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit">
+    <option value="newest">الأحدث تعديلًا يفوز (مستحسن)</option>
+    <option value="furthest">الأبعد تقدّمًا في المشاهدة والقراءة</option>
+   </select>
+  </div>
+ </div>
+ <div class="sbtn-row">
+  <button class="btn" id="sd-merge" type="button">دمج ذكي</button>
+  <button class="btn sec" id="sd-pull" type="button">استبدال المحلي بالملف</button>
+ </div>
+</dialog>
 <div id="toast"></div>
 <script>
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
-const $=s=>document.querySelector(s),LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $=s=>document.querySelector(s),LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const SYNC_KEYS=['theme','awake','amode','abases','an','ri','rm','rview','rdir','proxy','dlpref','qfo','vwm','ctlOpen','rzmin'];
+let _syncSuppress=false;
+const _syncDefName=()=>{const ua=navigator.userAgent||'';if(/Android/i.test(ua))return'هاتف أندرويد';if(/iPhone|iPad/i.test(ua))return'جهاز Apple';if(/Windows/i.test(ua))return'كمبيوتر Windows';if(/Mac/i.test(ua))return'جهاز Mac';return'متصفح الويب'};
+let syncMeta=LS('syncMeta')||{deviceId:'',deviceName:_syncDefName(),settingsTs:{},itemsTs:{pls:{},bks:{},bfs:{},vprog:{}},deleted:{pls:{},bks:{},bfs:{}},includeBooks:false,includeVideos:false,lastExportAt:0,lastImportAt:0};
+if(!syncMeta.deviceId){syncMeta.deviceId='dev_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{localStorage.setItem('syncMeta',JSON.stringify(syncMeta))}catch(e){}}
+syncMeta.settingsTs=syncMeta.settingsTs||{};syncMeta.itemsTs=syncMeta.itemsTs||{pls:{},bks:{},bfs:{},vprog:{}};syncMeta.deleted=syncMeta.deleted||{pls:{},bks:{},bfs:{}};
+const _itemSnap={pls:new Map(),bks:new Map(),bfs:new Map(),vprog:new Map(),vwatched:new Map()};
+const _cleanJson=o=>{if(!o||typeof o!=='object')return JSON.stringify(o);const c={...o};delete c.updatedAt;return JSON.stringify(c)};
+function _initSnaps(){
+ (LS('pls')||[]).forEach(x=>_itemSnap.pls.set(x.id,_cleanJson(x)));
+ (LS('bks')||[]).forEach(x=>_itemSnap.bks.set(x.id,_cleanJson(x)));
+ (LS('bfs')||[]).forEach(x=>_itemSnap.bfs.set(x.id,_cleanJson(x)));
+ const vp=LS('vprog')||{};for(const k in vp)_itemSnap.vprog.set(k,vp[k]);
+ const vw=LS('vwatched')||{};for(const k in vw)_itemSnap.vwatched.set(k,vw[k]);
+}
+_initSnaps();
+function _saveSyncMeta(){try{localStorage.setItem('syncMeta',JSON.stringify(syncMeta))}catch(e){}}
+function _trackChange(k,v){
+ if(_syncSuppress)return;const now=Date.now();let dirty=false;
+ if(SYNC_KEYS.includes(k)){
+  const prev=LS(k);if(JSON.stringify(prev)!==JSON.stringify(v)){syncMeta.settingsTs[k]=now;dirty=true}
+ }else if(k==='pls'||k==='bks'||k==='bfs'){
+  const m=_itemSnap[k],tsMap=syncMeta.itemsTs[k]||(syncMeta.itemsTs[k]={});
+  (Array.isArray(v)?v:[]).forEach(it=>{if(!it||!it.id)return;const cj=_cleanJson(it);if(m.get(it.id)!==cj){m.set(it.id,cj);it.updatedAt=now;tsMap[it.id]=now;if(syncMeta.deleted[k])delete syncMeta.deleted[k][it.id];dirty=true}});
+ }else if(k==='vprog'||k==='vwatched'){
+  const m=_itemSnap[k],tsMap=syncMeta.itemsTs.vprog||(syncMeta.itemsTs.vprog={}),obj=v||{};
+  for(const id in obj){if(m.get(id)!==obj[id]){m.set(id,obj[id]);tsMap[id]=now;dirty=true}}
+  for(const id of m.keys()){if(!(id in obj)){m.delete(id);tsMap[id]=now;dirty=true}}
+ }
+ if(dirty)_saveSyncMeta();
+}
+const SV=(k,v)=>{try{_trackChange(k,v);localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let pls=LS('pls')||[],titles=LS('titles')||{},durs=LS('durs')||{},vprog=LS('vprog')||{},vwatched=LS('vwatched')||{},cur=null,player=null,ready=false,pending=null,loading=false,want=false,playing=false,seekOnPlay=0,lastScrollKey='',rates=[1,1.25,1.5,1.75,2],ri=LS('ri')||0;
 function vidOf(p=cur){if(!p)return'';return p.type==='v'?p.id:((p.vids||[])[p.idx||0]||p.vid||'')}
@@ -566,7 +663,7 @@ function setZoom(z){if(!rb)return;
 function goto(n){if(view=='page'){if(!doc)return;n=Math.min(doc.numPages,Math.max(1,n|0));$('#pn').value=$('#sl').value=n;clearTimeout(gt);gt=setTimeout(()=>{if(n===rb.page||fl)return;Math.abs(n-rb.page)==1?flipTo(n):showPage(n)},180);return}
  if(!pgs.length)return;n=Math.min(pgs.length,Math.max(1,n|0));rs.scrollTop=pgs[n-1].el.offsetTop-8}
 async function openBook(b){SV('last',{k:'book',id:b.id});SV('lastBk',b.id);if(b.fid){const fo=bfs.find(x=>x.id===b.fid);if(fo){fo.last=b.id;SV('bfs',bfs)}}rb=b;$('#rv').dataset.m=rmode;tc(1);$('#rt').textContent=b.title;$('#rv').classList.remove('off');pgsEl.innerHTML='';
- try{await loadPdfjs();const f=b.off?await fget(b.id):null;doc=await pdfjsLib.getDocument(f?{data:await f.arrayBuffer()}:{url:b.url}).promise}catch(e){toast('تعذر فتح الكتاب (تحقق من الاتصال)');closeBook();return}
+ try{await loadPdfjs();const f=b.off?await fget(b.id):null;if(b.off&&!f){toast('ملف الكتاب غير محفوظ على هذا الجهاز بعد؛ فعّل «تضمين ملفات PDF» عند المزامنة لنقله');closeBook();return}doc=await pdfjsLib.getDocument(f?{data:await f.arrayBuffer()}:{url:b.url}).promise}catch(e){toast('تعذر فتح الكتاب (تحقق من الاتصال)');closeBook();return}
  $('#sl').max=$('#pn').max=doc.numPages;$('#pt2').textContent='/ '+doc.numPages;$('#pn').value=$('#sl').value=b.page;await showView()}
 async function buildScroll(){const pg1=await doc.getPage(1),v=pg1.getViewport({scale:1}),r1=v.height/v.width;pgs=[];pgsEl.innerHTML='';
  for(let i=1;i<=doc.numPages;i++){const el=document.createElement('div');el.className='pgb';el.dataset.n=i;pgsEl.appendChild(el);pgs.push({n:i,el,r:r1,vis:false})}
@@ -1041,11 +1138,12 @@ let cm=null;
 function cardMenu(btn,obj,kind){const m=$('#cmenu');if(!m.hidden&&cm&&cm.obj===obj){m.hidden=true;return}cm={obj,kind};placeMenu(m,btn)}
 $('#cm-edit').onclick=()=>{closeMenus();if(cm)ren(cm.obj,cm.kind)};
 $('#cm-del').onclick=()=>{closeMenus();if(!cm)return;cm.kind==='pl'?delP(cm.obj):cm.kind==='fd'?delF(cm.obj):delB(cm.obj)};
-function delP(p){if(confirm('حذف «'+p.title+'» وتقدّمك فيها؟')){if(cur&&cur.id==p.id){try{player.stopVideo()}catch(e){}cur=null;$('#mini').style.display='none'}if(LS('lastPl')===p.id)SV('lastPl',null);pls=pls.filter(x=>x!=p);if(p.local)(p.vids||[]).forEach(delLocal);save();render()}}
-async function delB(b){if(confirm('حذف «'+b.title+'» ونسخته المحفوظة وتقدّمك؟')){await fdel(b.id);await fdel('t'+b.id);if(LS('lastBk')===b.id)SV('lastBk',null);bks=bks.filter(x=>x!=b);SV('bks',bks);
- if(b.fid&&!bks.some(x=>x.fid===b.fid)){bfs=bfs.filter(f=>f.id!==b.fid);SV('bfs',bfs);if(bfOpen===b.fid){bfOpen=null;SV('bfo',null)}}renderB()}}
-async function delF(f){const bs=bks.filter(b=>b.fid===f.id);if(confirm('حذف المجلد «'+f.title+'» وجميع كتبه ('+bs.length+') من الجهاز؟')){for(const b of bs){await fdel(b.id);await fdel('t'+b.id);if(LS('lastBk')===b.id)SV('lastBk',null)}
- bks=bks.filter(b=>b.fid!==f.id);bfs=bfs.filter(x=>x!==f);SV('bks',bks);SV('bfs',bfs);if(bfOpen===f.id){bfOpen=null;SV('bfo',null)}renderB()}}
+function _markDel(k,o){if(!o||!o.id)return;syncMeta.deleted[k]=syncMeta.deleted[k]||{};syncMeta.deleted[k][o.id]={id:o.id,title:o.title||'',deletedAt:Date.now()};_itemSnap[k].delete(o.id);_saveSyncMeta()}
+function delP(p){if(confirm('حذف «'+p.title+'» وتقدّمك فيها؟')){if(cur&&cur.id==p.id){try{player.stopVideo()}catch(e){}cur=null;$('#mini').style.display='none'}if(LS('lastPl')===p.id)SV('lastPl',null);_markDel('pls',p);pls=pls.filter(x=>x!=p);if(p.local)(p.vids||[]).forEach(delLocal);save();render()}}
+async function delB(b){if(confirm('حذف «'+b.title+'» ونسخته المحفوظة وتقدّمك؟')){await fdel(b.id);await fdel('t'+b.id);if(LS('lastBk')===b.id)SV('lastBk',null);_markDel('bks',b);bks=bks.filter(x=>x!=b);SV('bks',bks);
+ if(b.fid&&!bks.some(x=>x.fid===b.fid)){const fd=bfs.find(f=>f.id===b.fid);if(fd)_markDel('bfs',fd);bfs=bfs.filter(f=>f.id!==b.fid);SV('bfs',bfs);if(bfOpen===b.fid){bfOpen=null;SV('bfo',null)}}renderB()}}
+async function delF(f){const bs=bks.filter(b=>b.fid===f.id);if(confirm('حذف المجلد «'+f.title+'» وجميع كتبه ('+bs.length+') من الجهاز؟')){for(const b of bs){await fdel(b.id);await fdel('t'+b.id);_markDel('bks',b);if(LS('lastBk')===b.id)SV('lastBk',null)}
+ _markDel('bfs',f);bks=bks.filter(b=>b.fid!==f.id);bfs=bfs.filter(x=>x!==f);SV('bks',bks);SV('bfs',bfs);if(bfOpen===f.id){bfOpen=null;SV('bfo',null)}renderB()}}
 // ---- books: import several PDFs / a whole folder, and rebuild a missing cover
 const isPdfFile=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf';
 async function importBooks(list){const fs=[...list].filter(isPdfFile);if(!fs.length){toast('لم أجد ملفات PDF');return}
@@ -1125,6 +1223,7 @@ function renderS(){
  const base=pls.length+' قائمة/فيديو • '+bks.length+' كتاب';
  $('#s-stat').textContent=base;
  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{if(e&&e.usage!=null)$('#s-stat').textContent=base+' • المساحة المستخدمة: '+(e.usage/1048576).toFixed(1)+' MB'}).catch(()=>{});
+ if(window.MASARI_SYNC&&window.MASARI_SYNC.renderSyncUI)window.MASARI_SYNC.renderSyncUI();
 }
 const swOn=(id,fn)=>$('#'+id).onclick=e=>{const b=e.target.closest('.swb');if(b)fn(b.dataset.v)};
 swOn('s-th',v=>{setTheme(v);renderS()});
@@ -1135,7 +1234,77 @@ swOn('s-rt',v=>{ri=+v;SV('ri',ri);$('#rate').textContent=rates[ri]+'×';if(ready
 swOn('s-rm',v=>{setRmode(v);renderS()});
 swOn('s-rv',v=>{view=v;SV('rview',view);if(rb)showView();renderS()});
 swOn('s-rd',v=>{rdir=v;SV('rdir',rdir);if(rb)showView();renderS()});
+const fkeys=()=>idb('readonly',o=>o.getAllKeys());
+window.MASARI_BRIDGE={
+ SYNC_KEYS,
+ getMeta:()=>syncMeta,
+ saveMeta:()=>{_saveSyncMeta()},
+ getState:()=>{
+  const settings={};SYNC_KEYS.forEach(k=>{const v=LS(k);if(v!==null&&v!==undefined)settings[k]=v});
+  return{
+   settings,settingsTs:{...(syncMeta.settingsTs||{})},
+   pls:pls.map(x=>({...x,updatedAt:x.updatedAt||(syncMeta.itemsTs.pls&&syncMeta.itemsTs.pls[x.id])||0})),
+   bks:bks.map(x=>({...x,updatedAt:x.updatedAt||(syncMeta.itemsTs.bks&&syncMeta.itemsTs.bks[x.id])||0})),
+   bfs:bfs.map(x=>({...x,updatedAt:x.updatedAt||(syncMeta.itemsTs.bfs&&syncMeta.itemsTs.bfs[x.id])||0})),
+   titles:{...titles},durs:{...durs},vprog:{...vprog},vwatched:{...vwatched},
+   vprogTs:{...(syncMeta.itemsTs.vprog||{})},
+   dls:{...dls},
+   deleted:JSON.parse(JSON.stringify(syncMeta.deleted||{pls:{},bks:{},bfs:{}})),
+   lastPl:LS('lastPl')||'',lastBk:LS('lastBk')||''
+  };
+ },
+ applyState:(next)=>{
+  _syncSuppress=true;
+  try{
+   if(next.settings){
+    for(const k of SYNC_KEYS){
+     if(k in next.settings)localStorage.setItem(k,JSON.stringify(next.settings[k]));
+    }
+    if(next.settingsTs)syncMeta.settingsTs={...next.settingsTs};
+   }
+   if(Array.isArray(next.pls)){
+    pls=next.pls;localStorage.setItem('pls',JSON.stringify(pls));
+    syncMeta.itemsTs.pls={};pls.forEach(x=>{if(x&&x.id&&x.updatedAt)syncMeta.itemsTs.pls[x.id]=x.updatedAt});
+   }
+   if(Array.isArray(next.bks)){
+    bks=next.bks;localStorage.setItem('bks',JSON.stringify(bks));
+    syncMeta.itemsTs.bks={};bks.forEach(x=>{if(x&&x.id&&x.updatedAt)syncMeta.itemsTs.bks[x.id]=x.updatedAt});
+   }
+   if(Array.isArray(next.bfs)){
+    bfs=next.bfs;localStorage.setItem('bfs',JSON.stringify(bfs));
+    syncMeta.itemsTs.bfs={};bfs.forEach(x=>{if(x&&x.id&&x.updatedAt)syncMeta.itemsTs.bfs[x.id]=x.updatedAt});
+   }
+   if(next.titles){titles=next.titles;localStorage.setItem('titles',JSON.stringify(titles))}
+   if(next.durs){durs=next.durs;localStorage.setItem('durs',JSON.stringify(durs))}
+   if(next.vprog){vprog=next.vprog;localStorage.setItem('vprog',JSON.stringify(vprog))}
+   if(next.vwatched){vwatched=next.vwatched;localStorage.setItem('vwatched',JSON.stringify(vwatched))}
+   if(next.vprogTs)syncMeta.itemsTs.vprog={...next.vprogTs};
+   if(next.dls){dls=next.dls;localStorage.setItem('dls',JSON.stringify(dls))}
+   if(next.deleted)syncMeta.deleted=next.deleted;
+   if('lastPl' in next)localStorage.setItem('lastPl',JSON.stringify(next.lastPl||null));
+   if('lastBk' in next)localStorage.setItem('lastBk',JSON.stringify(next.lastBk||null));
+   _saveSyncMeta();
+   _initSnaps();
+   const sthm=LS('theme');if(sthm)setTheme(sthm);
+   an=LS('an')!==false;anUI();
+   if(LS('ri')!=null){ri=LS('ri')||0;$('#rate').textContent=(rates[ri]||1)+'×'}
+   const sam=LS('amode');if(sam!==null&&sam!==amode){amode=!!sam;amUI()}
+   if(LS('rm')){setRmode(LS('rm'))}
+   if(LS('rview'))view=LS('rview');
+   if(LS('rdir'))rdir=LS('rdir');
+   if(LS('qfo'))Object.assign(qfo,LS('qfo'));
+   if(LS('vwm'))Object.assign(vwm,LS('vwm'));
+   ctlOpen=!!LS('ctlOpen');ctlUI();
+   if(cur){const nc=pls.find(x=>x.id===cur.id);if(nc){cur=nc;buildList();ui()}else{try{player.stopVideo()}catch(e){}cur=null;$('#mini').style.display='none';$('#pv').classList.add('off')}}
+   if(rb){const nb2=bks.find(x=>x.id===rb.id);if(nb2)rb=nb2}
+   tbarUI();render();renderB();if(tab==='h')renderH();renderS();
+  }finally{_syncSuppress=false}
+ },
+ idb:{fget,fput,fdel,fkeys,putFile,getMedia,delMedia},
+ ui:{toast,ic,esc,renderS,fmt,tgSet}
+};
 $('#s-asrv').onclick=openA;
 repairLists();
 render();pp();setTab(tab);restoreLast();
-</script></body></html>
+if(window.MASARI_SYNC&&window.MASARI_SYNC.renderSyncUI)window.MASARI_SYNC.renderSyncUI();
+</script><script src="sync.js"></script></body></html>

@@ -6,6 +6,7 @@ const out = path.join(root, 'www');
 
 const files = [
   'index.html',
+  'sync.js',
   'manifest.webmanifest',
   'sw.js',
   'worker.js',
