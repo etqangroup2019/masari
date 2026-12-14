@@ -264,9 +264,18 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
 .sbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:.74rem;font-weight:600;background:color-mix(in srgb,var(--acc) 12%,var(--bg));color:var(--acc)}
 .sbadge.ok{background:color-mix(in srgb,#16a34a 15%,var(--bg));color:#16a34a}
 .sbadge.mut{background:var(--bg);color:var(--mut);border:1px solid var(--bd)}
-#syncdiff{width:min(94vw,520px);max-height:88vh;overflow:auto}
-#syncdiff .sd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-#syncdiff .sd-head h3{margin:0;font-size:1.05rem}
+#syncdiff,#sqlexpdlg{width:min(94vw,520px);max-height:88vh;overflow:auto}
+#syncdiff .sd-head,#sqlexpdlg .sd-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#syncdiff .sd-head h3,#sqlexpdlg .sd-head h3{margin:0;font-size:1.05rem}
+.ex-sec{margin-bottom:10px}
+.ex-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:.86rem;font-weight:700}
+.ex-list{max-height:190px;overflow:auto;border:1px solid var(--bd);border-radius:12px;padding:6px;background:var(--bg);display:grid;gap:4px}
+.ex-row{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;background:var(--card);cursor:pointer;font-size:.84rem}
+.ex-row input{width:auto;margin:0;accent-color:var(--acc);flex:none}
+.ex-row .ex-inf{flex:1;min-width:0}
+.ex-row .ex-inf b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ex-row .ex-inf small{color:var(--mut);font-size:.74rem}
+.ex-row .ex-sz{flex:none;color:var(--mut);font-size:.76rem}
 .sd-meta{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;font-size:.82rem;line-height:1.7;color:var(--mut);margin-bottom:10px}
 .sd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
 .sd-stat{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 11px;display:grid;gap:2px}
@@ -462,6 +471,23 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
  <div class="sbtn-row">
   <button class="btn" id="sd-merge" type="button">دمج ذكي</button>
   <button class="btn sec" id="sd-pull" type="button">استبدال المحلي بالملف</button>
+ </div>
+</dialog>
+<dialog id="sqlexpdlg">
+ <div class="sd-head"><h3>تحديد الملفات للتصدير</h3><button class="ib" id="ex-close" type="button" aria-label="إغلاق"><svg class="i"><use href="#i-close"/></svg></button></div>
+ <div class="sub" style="white-space:normal;line-height:1.6;margin-bottom:10px">اختر ملفات الكتب والفيديوهات التي تريد تضمينها داخل قاعدة البيانات (تُحفظ الإعدادات والقوائم والتقدّم والأغلفة دائمًا).</div>
+ <div class="ex-sec" id="ex-bsec" hidden>
+  <div class="ex-sec-h"><span>الكتب (PDF)</span><button class="sact" id="ex-ball" type="button">إلغاء الكل</button></div>
+  <div class="ex-list" id="ex-blist"></div>
+ </div>
+ <div class="ex-sec" id="ex-vsec" hidden>
+  <div class="ex-sec-h"><span>الفيديوهات والصوتيات المحلية</span><button class="sact" id="ex-vall" type="button">إلغاء الكل</button></div>
+  <div class="ex-list" id="ex-vlist"></div>
+ </div>
+ <div class="sd-meta" id="ex-tot" style="margin-bottom:0"></div>
+ <div class="sbtn-row">
+  <button class="btn" id="ex-go" type="button">تصدير الآن</button>
+  <button class="btn sec" id="ex-no" type="button">إلغاء</button>
  </div>
 </dialog>
 <div id="toast"></div>

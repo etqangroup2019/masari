@@ -9,7 +9,6 @@
 
   const SQLJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.17.0/';
   const CHUNK_SIZE = 4194304; // 4 MB, matches index.html fetchStore
-  const MAX_MEDIA_BYTES = 200 * 1024 * 1024; // 200 MB safety cap for in-browser WASM SQLite
 
   const SETTING_LABELS = {
     theme: 'مظهر التطبيق',
@@ -109,10 +108,9 @@
     await B.idb.fput(key + ':meta', { n, type: mime || '', size: total });
   }
 
-  async function gatherLocalBlobs(state, { includeBooks, includeVideos }) {
+  async function gatherLocalBlobs(state, { includeBooks, includeVideos, selectedBookIds, selectedVideoIds }) {
     const out = [];
     const seen = new Set();
-    let mediaBytes = 0;
     const enc = new TextEncoder();
 
     const addStrThumb = async (id, kind) => {
@@ -136,13 +134,10 @@
     if (includeBooks) {
       for (const b of state.bks) {
         if (!b.off) continue;
+        if (selectedBookIds && !selectedBookIds.has(b.id)) continue;
         const blob = await B.idb.fget(b.id).catch(() => null);
         if (blob && typeof blob.arrayBuffer === 'function') {
-          if (mediaBytes + blob.size > MAX_MEDIA_BYTES) {
-            throw new Error('حجم الملفات المضمّنة يتجاوز 200 MB؛ عطّل «تضمين ملفات الكتب (PDF)» لتصدير البيانات والتقدّم فقط');
-          }
           const u8 = new Uint8Array(await blob.arrayBuffer());
-          mediaBytes += u8.byteLength;
           out.push({ id: b.id, kind: 'book_pdf', mime: blob.type || 'application/pdf', size: u8.byteLength, data: u8, updatedAt: b.updatedAt || Date.now() });
         }
       }
@@ -153,15 +148,12 @@
       state.pls.forEach(p => { if (p.local) (p.vids || []).forEach(v => locIds.add(v)); });
       for (const k in state.dls) if (state.dls[k] && state.dls[k].fid) locIds.add(state.dls[k].fid);
       for (const lid of locIds) {
+        if (selectedVideoIds && !selectedVideoIds.has(lid)) continue;
         for (const prefix of ['lf:', 'la:']) {
           const key = prefix + lid;
           const blob = await B.idb.getMedia(key).catch(() => null);
           if (blob) {
-            if (mediaBytes + blob.size > MAX_MEDIA_BYTES) {
-              throw new Error('حجم الملفات المضمّنة يتجاوز 200 MB؛ عطّل «تضمين الفيديوهات والصوتيات المحلية» لتصدير البيانات والتقدّم فقط');
-            }
             const u8 = new Uint8Array(await blob.arrayBuffer());
-            mediaBytes += u8.byteLength;
             out.push({ id: key, kind: prefix === 'lf:' ? 'loc_video' : 'loc_audio', mime: blob.type || '', size: u8.byteLength, data: u8, updatedAt: Date.now() });
           }
         }
@@ -175,9 +167,11 @@
     const meta = B.getMeta();
     const includeBooks = opts.includeBooks !== undefined ? !!opts.includeBooks : (opts.includeMedia !== undefined ? !!opts.includeMedia : !!meta.includeBooks);
     const includeVideos = opts.includeVideos !== undefined ? !!opts.includeVideos : (opts.includeMedia !== undefined ? !!opts.includeMedia : !!meta.includeVideos);
+    const selectedBookIds = opts.selectedBookIds ? new Set(opts.selectedBookIds) : null;
+    const selectedVideoIds = opts.selectedVideoIds ? new Set(opts.selectedVideoIds) : null;
     const SQL = await loadSqlJs();
     const state = B.getState();
-    const blobs = await gatherLocalBlobs(state, { includeBooks, includeVideos });
+    const blobs = await gatherLocalBlobs(state, { includeBooks, includeVideos, selectedBookIds, selectedVideoIds });
 
     const db = new SQL.Database();
     try {
@@ -900,10 +894,12 @@
   };
 
   // ---- SQLite Export / Share / Import
-  async function handleSqlExport(shareMode) {
+  let pendingExport = null; // { shareMode, bookItems, vidItems }
+
+  async function runSqlExport(shareMode, exportOpts = {}) {
     try {
       toast('جارٍ إنشاء قاعدة بيانات SQLite…');
-      const res = await exportToSqliteBytes();
+      const res = await exportToSqliteBytes(exportOpts);
       const m = B.getMeta();
       m.lastExportAt = Date.now();
       B.saveMeta();
@@ -929,6 +925,137 @@
       toast((e && e.message) || 'تعذر تصدير قاعدة البيانات');
     }
   }
+
+  async function collectExportCandidates(includeBooks, includeVideos) {
+    const state = B.getState();
+    const bookItems = [];
+    const vidItems = [];
+
+    if (includeBooks) {
+      const fMap = new Map(state.bfs.map(f => [f.id, f.title]));
+      for (const b of state.bks) {
+        if (!b.off) continue;
+        const blob = await B.idb.fget(b.id).catch(() => null);
+        if (blob && typeof blob.arrayBuffer === 'function') {
+          bookItems.push({
+            id: b.id,
+            title: b.title || 'كتاب',
+            sub: b.fid ? (fMap.get(b.fid) || '') : '',
+            size: blob.size || b.size || 0
+          });
+        }
+      }
+    }
+
+    if (includeVideos) {
+      const seen = new Set();
+      const entries = [];
+      state.pls.forEach(p => {
+        if (!p.local) return;
+        (p.vids || []).forEach(vid => {
+          if (seen.has(vid)) return;
+          seen.add(vid);
+          entries.push({
+            id: vid,
+            title: state.titles[vid] || p.title || vid,
+            sub: p.type === 'v' ? '' : p.title
+          });
+        });
+      });
+      for (const k in state.dls) {
+        const d = state.dls[k];
+        if (!d || !d.fid || seen.has(d.fid)) continue;
+        seen.add(d.fid);
+        entries.push({
+          id: d.fid,
+          title: state.titles[d.fid] || state.titles[k] || d.fid,
+          sub: 'تنزيل محلي'
+        });
+      }
+      for (const it of entries) {
+        const mf = await B.idb.fget('lf:' + it.id + ':meta').catch(() => null);
+        const ma = await B.idb.fget('la:' + it.id + ':meta').catch(() => null);
+        const sz = ((mf && mf.size) || 0) + ((ma && ma.size) || 0);
+        if (mf || ma) vidItems.push({ ...it, size: sz });
+      }
+    }
+
+    return { bookItems, vidItems };
+  }
+
+  function updateExportSummary() {
+    if (!pendingExport) return;
+    const bChks = [...document.querySelectorAll('#ex-blist input[type=checkbox]')];
+    const vChks = [...document.querySelectorAll('#ex-vlist input[type=checkbox]')];
+    let bCount = 0, vCount = 0, totalBytes = 0;
+    bChks.forEach(c => { if (c.checked) { bCount++; totalBytes += Number(c.dataset.sz || 0); } });
+    vChks.forEach(c => { if (c.checked) { vCount++; totalBytes += Number(c.dataset.sz || 0); } });
+
+    const parts = [];
+    if (!$('#ex-bsec').hidden) parts.push(`${bCount} / ${bChks.length} كتاب`);
+    if (!$('#ex-vsec').hidden) parts.push(`${vCount} / ${vChks.length} فيديو/صوت`);
+    $('#ex-tot').innerHTML = `<b>المحدد:</b> ${parts.join(' • ')}<br><b>الحجم التقديري للملفات المرفقة:</b> ${fmtSize(totalBytes)}`;
+
+    if ($('#ex-ball')) $('#ex-ball').textContent = bChks.length && bCount === bChks.length ? 'إلغاء الكل' : 'تحديد الكل';
+    if ($('#ex-vall')) $('#ex-vall').textContent = vChks.length && vCount === vChks.length ? 'إلغاء الكل' : 'تحديد الكل';
+  }
+
+  async function handleSqlExport(shareMode) {
+    const m = B.getMeta();
+    const incB = !!m.includeBooks;
+    const incV = !!m.includeVideos;
+    if (!incB && !incV) {
+      await runSqlExport(shareMode, {});
+      return;
+    }
+
+    toast('جارٍ تجهيز قائمة الملفات…');
+    const { bookItems, vidItems } = await collectExportCandidates(incB, incV);
+    if (!bookItems.length && !vidItems.length) {
+      await runSqlExport(shareMode, { selectedBookIds: new Set(), selectedVideoIds: new Set() });
+      return;
+    }
+
+    pendingExport = { shareMode, bookItems, vidItems };
+    $('#ex-bsec').hidden = !incB || !bookItems.length;
+    $('#ex-vsec').hidden = !incV || !vidItems.length;
+
+    const renderList = (el, items) => {
+      el.innerHTML = items.map(it =>
+        `<label class="ex-row"><input type="checkbox" value="${esc(it.id)}" data-sz="${it.size}" checked><div class="ex-inf"><b>${esc(it.title)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</div><span class="ex-sz">${fmtSize(it.size)}</span></label>`
+      ).join('');
+    };
+    renderList($('#ex-blist'), bookItems);
+    renderList($('#ex-vlist'), vidItems);
+    $('#ex-go').textContent = shareMode ? 'مشاركة الآن' : 'تصدير الآن';
+    updateExportSummary();
+    $('#sqlexpdlg').showModal();
+  }
+
+  $('#ex-blist').onchange = updateExportSummary;
+  $('#ex-vlist').onchange = updateExportSummary;
+  $('#ex-ball').onclick = () => {
+    const chks = [...document.querySelectorAll('#ex-blist input[type=checkbox]')];
+    const allOn = chks.every(c => c.checked);
+    chks.forEach(c => { c.checked = !allOn; });
+    updateExportSummary();
+  };
+  $('#ex-vall').onclick = () => {
+    const chks = [...document.querySelectorAll('#ex-vlist input[type=checkbox]')];
+    const allOn = chks.every(c => c.checked);
+    chks.forEach(c => { c.checked = !allOn; });
+    updateExportSummary();
+  };
+  $('#ex-close').onclick = $('#ex-no').onclick = () => { pendingExport = null; $('#sqlexpdlg').close(); };
+  $('#ex-go').onclick = async () => {
+    if (!pendingExport) return;
+    const { shareMode } = pendingExport;
+    const selectedBookIds = new Set([...document.querySelectorAll('#ex-blist input[type=checkbox]:checked')].map(c => c.value));
+    const selectedVideoIds = new Set([...document.querySelectorAll('#ex-vlist input[type=checkbox]:checked')].map(c => c.value));
+    pendingExport = null;
+    $('#sqlexpdlg').close();
+    await runSqlExport(shareMode, { selectedBookIds, selectedVideoIds });
+  };
 
   $('#s-sqlexp').onclick = () => handleSqlExport(false);
   $('#s-sqlshr').onclick = () => handleSqlExport(true);
