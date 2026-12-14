@@ -490,6 +490,12 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
   <button class="btn sec" id="ex-no" type="button">إلغاء</button>
  </div>
 </dialog>
+<dialog id="dupdlg">
+ <div class="sd-head"><h3 id="dup-t">عنصر مكرر</h3><button class="ib" id="dup-x" type="button" aria-label="إغلاق"><svg class="i"><use href="#i-close"/></svg></button></div>
+ <div class="sd-meta" id="dup-m" style="white-space:normal"></div>
+ <div class="sd-list" id="dup-l" hidden></div>
+ <div class="sbtn-row" id="dup-acts" style="flex-direction:column"></div>
+</dialog>
 <div id="toast"></div>
 <script>
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
@@ -561,8 +567,32 @@ $('#grid').onclick=onPlClick;
 $('#add').onclick=()=>{$('#url').value='';$('#nm').value='';$('#dlg').showModal()};$('#no').onclick=()=>$('#dlg').close();
 function parseYT(u){u=u.trim();const l=u.match(/[?&]list=([\w-]+)/),v=u.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})/),ix=(u.match(/[?&]index=(\d+)/)||[])[1];
  if(l)return{type:'pl',id:l[1],ix:ix?+ix-1:0};if(v)return{type:'v',id:v[1]};if(/^[\w-]{11}$/.test(u))return{type:'v',id:u};if(/^[\w-]{12,}$/.test(u))return{type:'pl',id:u,ix:0};return null}
+function askDup({title,msg,items,actions}){
+ return new Promise(res=>{
+  const d=$('#dupdlg');$('#dup-t').textContent=title||'تعارض في الإضافة';$('#dup-m').innerHTML=msg||'';
+  const l=$('#dup-l');
+  if(items&&items.length){l.hidden=false;l.innerHTML=items.map(x=>`<div class="sd-item"><b>${esc(x.title)}</b>${x.sub?`<small style="color:var(--mut)">${esc(x.sub)}</small>`:''}</div>`).join('')}
+  else l.hidden=true;
+  const acts=$('#dup-acts');acts.innerHTML='';
+  const done=v=>{d.onclose=null;if(d.open)d.close();res(v)};
+  d.onclose=()=>res('cancel');$('#dup-x').onclick=()=>done('cancel');
+  actions.forEach(a=>{const b=document.createElement('button');b.type='button';b.className=a.primary?'btn':'btn sec';b.style.width='100%';b.textContent=a.label;b.onclick=()=>done(a.id);acts.appendChild(b)});
+  d.showModal();
+ });
+}
 $('#ok').onclick=async()=>{const r=parseYT($('#url').value);if(!r)return toast('الرابط غير صالح');const one=r.type==='v';
- if(pls.some(p=>p.id==r.id&&(p.type==='v')===one)){$('#dlg').close();return toast(one?'الفيديو مضاف مسبقًا':'القائمة مضافة مسبقًا')}
+ const ex=pls.find(p=>p.id==r.id&&(p.type==='v')===one);
+ if(ex){
+  const progTxt=ex.done?'مكتمل':(one?(ex.t>3?'توقفت عند '+fmt(ex.t):'لم يُشاهد بعد'):(ex.n?`فيديو ${(ex.idx||0)+1} من ${ex.n}`:'في المكتبة'));
+  const acts=[{id:'open',label:'فتح الموجود',primary:true},{id:'reset',label:r.ix!=null&&!one?'الانتقال للفيديو المحدد وتحديث الاسم':'إعادة التعيين من البداية وتحديث الاسم'},{id:'cancel',label:'إلغاء'}];
+  const ch=await askDup({title:one?'هذا الفيديو مضاف مسبقًا':'هذه القائمة مضافة مسبقًا',msg:`<b>${esc(ex.title)}</b><br>الحالة الحالية: ${esc(progTxt)}`,actions:acts});
+  if(ch==='open'){$('#dlg').close();openPl(ex);return}
+  if(ch==='reset'){
+   const nm=$('#nm').value.trim();if(nm){ex.title=nm;if(one){ex.vt=nm;titles[ex.id]=nm;SV('titles',titles)}}
+   ex.idx=one?0:(r.ix||0);ex.t=0;ex.done=0;save();render();$('#dlg').close();openPl(ex);toast('تم تحديث الموجود وإعادة تعيين التقدّم');return;
+  }
+  return;
+ }
  $('#ok').textContent='...';const o=await oe(one?'https://www.youtube.com/watch?v='+r.id:'https://www.youtube.com/playlist?list='+r.id);$('#ok').textContent='إضافة';
  const title=$('#nm').value.trim()||(o&&o.title)||(one?'فيديو':'قائمة تشغيل');if(one){titles[r.id]=title;SV('titles',titles)}
  pls.unshift(one?{id:r.id,type:'v',title,thumb:th(r.id),idx:0,t:0,vid:r.id,vt:title,n:1,d:0,vids:[r.id]}:{id:r.id,title,thumb:o&&o.thumbnail_url||'',idx:r.ix||0,t:0,vid:'',vt:'',n:0,vids:[]});
@@ -1179,14 +1209,41 @@ async function importBooks(list){const fs=[...list].filter(isPdfFile);if(!fs.len
  const solo=[],groups=new Map();
  fs.forEach(f=>{const rp=f.webkitRelativePath||'';if(!rp.includes('/')){solo.push(f);return}const parts=rp.split('/'),dir=parts.slice(0,-1),key=dir.join('/');
   if(!groups.has(key))groups.set(key,{title:dir.length===1?dir[0]:dir.slice(1).join(' / '),files:[]});groups.get(key).files.push(f)});
- const jobs=[];[...groups.values()].sort((a,b)=>natural(a.title,b.title)).forEach(g=>{g.files.sort((a,b)=>natural(a.webkitRelativePath,b.webkitRelativePath));g.files.forEach(f=>jobs.push({f,g}))});
+ let jobs=[];[...groups.values()].sort((a,b)=>natural(a.title,b.title)).forEach(g=>{g.files.sort((a,b)=>natural(a.webkitRelativePath,b.webkitRelativePath));g.files.forEach(f=>jobs.push({f,g}))});
  solo.sort((a,b)=>natural(a.name,b.name)).forEach(f=>jobs.push({f,g:null}));
+ const findDupBook=f=>{const t=nz(stripExt(f.name));return bks.find(b=>nz(b.title)===t||(b.size&&b.size===f.size&&nz(b.title)===t))||null};
+ jobs.forEach(j=>{j.dup=findDupBook(j.f)});
+ const dups=jobs.filter(j=>j.dup),freshCount=jobs.length-dups.length;
+ let dupPolicy='both';
+ if(dups.length){
+  const singleDup=dups.length===1&&freshCount===0;
+  const acts=[];
+  if(singleDup)acts.push({id:'open',label:'فتح الكتاب الموجود',primary:true});
+  if(freshCount>0)acts.push({id:'skip',label:`تخطي المكرر وإضافة الجديد فقط (${freshCount})`,primary:!singleDup});
+  acts.push({id:'replace',label:singleDup?'استبدال ملف الكتاب مع حفظ التقدّم':'استبدال المكرر مع حفظ التقدّم'});
+  acts.push({id:'both',label:singleDup?'إضافة كنسخة جديدة':'إضافة الكل (مع نسخة جديدة للمكرر)'});
+  acts.push({id:'cancel',label:'إلغاء'});
+  const msg=singleDup
+   ?`الكتاب <b>«${esc(dups[0].dup.title)}»</b> موجود مسبقًا في مكتبتك (صفحة ${dups[0].dup.page||1} من ${dups[0].dup.pages||'?'}).`
+   :`تم العثور على <b>${dups.length}</b> كتاب مكرر موجود مسبقًا${freshCount?`، بالإضافة إلى <b>${freshCount}</b> كتاب جديد`:''}. كيف تريد المتابعة؟`;
+  dupPolicy=await askDup({title:'كتب مكررة في المكتبة',msg,items:dups.length>1?dups.map(d=>({title:stripExt(d.f.name),sub:'صفحة '+(d.dup.page||1)})):null,actions:acts});
+  if(dupPolicy==='cancel')return;
+  if(dupPolicy==='open'){openBook(dups[0].dup);return}
+  if(dupPolicy==='skip'){jobs=jobs.filter(j=>!j.dup);if(!jobs.length){toast('تم تخطي الكتب المكررة');return}}
+ }
  let ok=0,ins=0,fins=0;const fmap=new Map();
- for(let i=0;i<jobs.length;i++){const{f,g}=jobs[i];toast('جارٍ إضافة '+(i+1)+' / '+jobs.length+': '+stripExt(f.name));
-  try{const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,id='b'+rid_()+i,tn=await mkThumb(pdf),n=pdf.numPages;pdf.destroy();
-   await fput(id,new Blob([f],{type:'application/pdf'}));await fput('t'+id,tn);
-   let fid;if(g){let fo=fmap.get(g);if(!fo){fo={id:'f'+rid_()+i,title:g.title,fav:false,last:null};fmap.set(g,fo);bfs.splice(fins++,0,fo);SV('bfs',bfs)}fid=fo.id}
-   bks.splice(ins++,0,{id,title:stripExt(f.name),pages:n,page:1,y:0,zoom:1,off:true,url:'',size:f.size,fid});SV('bks',bks);ok++;renderB()}
+ for(let i=0;i<jobs.length;i++){const{f,g,dup}=jobs[i];toast('جارٍ إضافة '+(i+1)+' / '+jobs.length+': '+stripExt(f.name));
+  try{const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,tn=await mkThumb(pdf),n=pdf.numPages;pdf.destroy();
+   if(dup&&dupPolicy==='replace'){
+    await fput(dup.id,new Blob([f],{type:'application/pdf'}));await fput('t'+dup.id,tn);
+    dup.pages=n;dup.page=Math.min(dup.page||1,n);dup.size=f.size;dup.off=true;SV('bks',bks);ok++;renderB();
+   }else{
+    const id='b'+rid_()+i;
+    await fput(id,new Blob([f],{type:'application/pdf'}));await fput('t'+id,tn);
+    let fid;if(g){let fo=fmap.get(g);if(!fo){fo={id:'f'+rid_()+i,title:g.title,fav:false,last:null};fmap.set(g,fo);bfs.splice(fins++,0,fo);SV('bfs',bfs)}fid=fo.id}
+    const ttl=(dup&&dupPolicy==='both')?(stripExt(f.name)+' (نسخة)'):stripExt(f.name);
+    bks.splice(ins++,0,{id,title:ttl,pages:n,page:1,y:0,zoom:1,off:true,url:'',size:f.size,fid});SV('bks',bks);ok++;renderB();
+   }}
   catch(e){toast('تعذر إضافة «'+f.name+'» (ملف تالف أو المساحة؟)')}}
  toast('تمت إضافة '+ok+' من '+jobs.length+' كتاب'+(fmap.size?' في '+fmap.size+' مجلد':''))}
 $('#bfback').onclick=()=>bfSet(null);
