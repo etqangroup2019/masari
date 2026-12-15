@@ -242,7 +242,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
 #dd .rad{background:var(--card);margin:0;border-radius:12px;padding:10px 12px}
 #dd .rad:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
 #ddlg select,#dd-name{width:100%;margin:6px 0 0;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
-#offb{position:fixed;top:0;inset-inline:0;z-index:70;background:#b45309;color:#fff;text-align:center;font-size:.82rem;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+#offb{position:fixed;top:0;inset-inline:0;z-index:70;background:#b45309;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:.82rem;padding:calc(6px + env(safe-area-inset-top)) 10px 6px}#offb span{flex:1;min-width:0}#offb .ib{width:28px;height:28px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
 #tocd{max-height:84vh;width:min(94vw,480px);display:flex;flex-direction:column;gap:8px}
 #tocd:not([open]){display:none}
 #tocd .toch{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -448,7 +448,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
  <div class="row" style="margin-top:10px"><button class="btn" id="dgo" disabled>تنزيل</button><button class="btn sec" id="dno">إلغاء</button></div></dialog>
 <div id="dlbar" hidden><div class="dlt"><span id="dlt"></span><button class="ib" id="dlx" aria-label="إلغاء التنزيل"><svg class="i"><use href="#i-close"/></svg></button></div><div class="dlbg"><i id="dlp"></i></div></div>
 <div id="cmenu" class="pop" hidden><button class="mi ed" id="cm-edit"><svg class="i"><use href="#i-edit"/></svg> تعديل الاسم</button><button class="mi dn" id="cm-del"><svg class="i"><use href="#i-trash"/></svg> حذف</button></div>
-<div id="offb" hidden>لا يوجد اتصال بالإنترنت. الكتب والمحتوى المحلي (المنزّل) يعملان، أما يوتيوب فيحتاج اتصالًا.</div>
+<div id="offb" hidden><span>لا يوجد اتصال بالإنترنت. الكتب والمحتوى المحلي (المنزّل) يعملان، أما يوتيوب فيحتاج اتصالًا.</span><button class="ib" id="offx" type="button" aria-label="إغلاق"><svg class="i"><use href="#i-close"/></svg></button></div>
 <input type="file" id="sqlfi" accept=".sqlite,.sqlite3,.db,application/x-sqlite3,application/vnd.sqlite3" hidden>
 <dialog id="syncdiff">
  <div class="sd-head"><h3>مقارنة التغييرات والتحديثات</h3><button class="ib" id="sd-close" type="button" aria-label="إغلاق"><svg class="i"><use href="#i-close"/></svg></button></div>
@@ -1264,7 +1264,10 @@ function rq(){if(rqf)return;rqf=requestAnimationFrame(()=>{rqf=0;if($('#pv').cla
 // ---- connection awareness
 let lwd=0;
 function wdStart(){clearTimeout(lwd);lwd=setTimeout(()=>{if(loading)toast(navigator.onLine?'التحميل يتأخر. تحقق من اتصالك بالإنترنت أو جرّب لاحقًا':'لا يوجد اتصال بالإنترنت. يوتيوب لا يعمل دون اتصال',7000)},20000)}
-function netUI(){$('#offb').hidden=navigator.onLine}
+let offT=0;
+function hideOffb(){clearTimeout(offT);offT=0;$('#offb').hidden=true}
+function netUI(){if(navigator.onLine){hideOffb();return}$('#offb').hidden=false;clearTimeout(offT);offT=setTimeout(hideOffb,5000)}
+$('#offx').onclick=hideOffb;
 addEventListener('online',netUI);addEventListener('offline',netUI);netUI();
 // ---- keep playlists from mixing: ignore late events of the previous playlist, repair already-mixed data
 let loadT=0,staleSeen=false;
