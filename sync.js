@@ -540,6 +540,7 @@
       const parts = [];
       if (l.title !== r.title) parts.push(`الاسم: «${l.title}» ↔ «${r.title}»`);
       if (!!l.fav !== !!r.fav) parts.push('المفضلة مختلفة');
+      if (!!l.done !== !!r.done) parts.push('حالة القراءة مختلفة');
       if ((l.page || 1) !== (r.page || 1)) parts.push(`الصفحة: ${l.page || 1} ↔ ${r.page || 1}`);
       return parts.join(' • ');
     });

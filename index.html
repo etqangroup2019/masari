@@ -172,7 +172,10 @@ nav button .i,.btn .i{width:18px;height:18px;vertical-align:-4px;margin-inline-e
 #sk{flex:1;width:auto;margin:0;padding:0;border:0;accent-color:var(--acc)}
 #ag{width:34px;height:34px}
 textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;margin:6px 0;resize:vertical}
-.ctl2{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.ctl2{display:flex;justify-content:center;gap:8px;flex-wrap:nowrap}
+.ctl2 .pill{flex:1;min-width:0;height:42px;padding:0;border-radius:14px}
+.ctl2 .pill span{display:none}
+.ctl2 .pill .i{width:19px;height:19px}
 .pill{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd);font-size:.84rem;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s,transform .12s}
 .pill .i{width:17px;height:17px;flex:none}
 .pill.on{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-color:var(--acc);color:var(--acc)}
@@ -195,6 +198,9 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
 #qf.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .fv{position:absolute;top:8px;inset-inline-start:8px;z-index:2;width:34px;height:34px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px)}
 .fv .i{width:18px;height:18px}.fv.on{color:#ffc233}
+.bdn{position:absolute;top:8px;inset-inline-end:8px;z-index:2;width:34px;height:34px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px);transition:background .15s,color .15s}
+.bdn .i{width:18px;height:18px}.bdn.on{background:#16a34a;color:#fff}
+.card.bdone .cb h3{color:var(--mut)}
 #bgrid{grid-template-columns:repeat(auto-fill,minmax(180px,210px));justify-content:center;gap:18px}
 .th.bk{aspect-ratio:2/3}
 .th.bk .bd{top:8px;bottom:auto;inset-inline-start:auto;inset-inline-end:8px}
@@ -397,7 +403,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
  <div class="pb">
   <div class="left"><div id="box"><img id="cov" alt=""><video id="lv" playsinline></video><div id="yt"></div><button class="ib" id="bex" aria-label="إنهاء ملء الشاشة"><svg class="i"><use href="#i-unfull"/></svg></button></div>
    <div class="np"><b id="nt">—</b><small id="ns"></small></div><div id="skb" hidden><span class="sub" id="tc">0:00</span><input type="range" id="sk" min="0" max="100" value="0"><span class="sub" id="td">0:00</span><button class="ib" id="ag" aria-label="إعدادات الصوت"><svg class="i"><use href="#i-sliders"/></svg></button></div>
-   <div class="ctls"><div class="ctl"><button class="ib" id="prev" aria-label="السابق"><svg class="i"><use href="#i-prev"/></svg></button><button class="ib" id="b10" aria-label="رجوع 10 ثوان"><svg class="i"><use href="#i-back10"/></svg></button><button class="ib main acc pp"></button><button class="ib" id="f10" aria-label="تقديم 10 ثوان"><svg class="i"><use href="#i-fwd10"/></svg></button><button class="ib" id="next" aria-label="التالي"><svg class="i"><use href="#i-next"/></svg></button><button class="ib" id="ctlt" aria-label="الخيارات الإضافية" title="إظهار/إخفاء الخيارات الإضافية"><svg class="i"><use href="#i-chd"/></svg></button></div><div class="ctl2"><button class="pill" id="rate">1×</button><button class="pill on" id="an" aria-label="الانتقال التلقائي للفيديو التالي"></button><button class="pill" id="am" aria-label="صوت فقط (يعمل في الخلفية)"><svg class="i"><use href="#i-phones"/></svg><span>صوت فقط</span></button><button class="pill" id="lfs" aria-label="ملء الشاشة"><svg class="i"><use href="#i-full"/></svg><span>ملء الشاشة</span></button><button class="pill" id="dl" aria-label="تنزيل للتشغيل دون اتصال"><svg class="i"><use href="#i-down"/></svg><span>تنزيل</span></button></div></div>
+   <div class="ctls"><div class="ctl"><button class="ib" id="prev" aria-label="السابق"><svg class="i"><use href="#i-prev"/></svg></button><button class="ib" id="b10" aria-label="رجوع 10 ثوان"><svg class="i"><use href="#i-back10"/></svg></button><button class="ib main acc pp"></button><button class="ib" id="f10" aria-label="تقديم 10 ثوان"><svg class="i"><use href="#i-fwd10"/></svg></button><button class="ib" id="next" aria-label="التالي"><svg class="i"><use href="#i-next"/></svg></button><button class="ib" id="ctlt" aria-label="الخيارات الإضافية" title="إظهار/إخفاء الخيارات الإضافية"><svg class="i"><use href="#i-chd"/></svg></button></div><div class="ctl2"><button class="pill" id="rate" aria-label="سرعة التشغيل" title="سرعة التشغيل">1×</button><button class="pill on" id="an" aria-label="الانتقال التلقائي للفيديو التالي"></button><button class="pill" id="am" aria-label="صوت فقط (يعمل في الخلفية)" title="صوت فقط (يعمل في الخلفية)"><svg class="i"><use href="#i-phones"/></svg><span>صوت فقط</span></button><button class="pill" id="lfs" aria-label="ملء الشاشة" title="ملء الشاشة"><svg class="i"><use href="#i-full"/></svg><span>ملء الشاشة</span></button><button class="pill" id="dl" aria-label="تنزيل للتشغيل دون اتصال" title="تنزيل للتشغيل دون اتصال"><svg class="i"><use href="#i-down"/></svg><span>تنزيل</span></button></div></div>
   </div>
   <div class="vcol"><div id="vs"><input id="vq" type="search" placeholder="ابحث في فيديوهات القائمة…" autocomplete="off" enterkeyhint="search"><div class="sub" id="vst" hidden></div><div class="sub" id="vnr" hidden>لا توجد فيديوهات مطابقة.</div></div><div id="vl"></div></div>
  </div>
@@ -676,9 +682,9 @@ const addV=$('#add').onclick;$('#add').onclick=()=>tab=='b'?$('#bd').showModal()
 $('#bno').onclick=()=>$('#bd').close();
 function loadPdfjs(){return pdfReady||(pdfReady=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PDFJS+'.min.js';sc.onload=async()=>{try{const w=await(await fetch(PDFJS+'.worker.min.js')).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}));res()}catch(e){rej(e)}};sc.onerror=()=>rej(new Error('pdfjs'));document.head.appendChild(sc)}).catch(e=>{pdfReady=null;throw e}))}
 async function mkThumb(pdf){const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:240/v0.width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c.toDataURL('image/jpeg',.7)}
-const bkPct=b=>b.pages>1?Math.round((b.page-1)/(b.pages-1)*100):0,fTitle=id=>(bfs.find(f=>f.id===id)||{}).title||'',bkCount=n=>n===1?'كتاب واحد':n===2?'كتابان':(n>=3&&n<=10?n+' كتب':n+' كتاب');
+const bkPct=b=>b.done?100:(b.pages>1?Math.round((b.page-1)/(b.pages-1)*100):0),fTitle=id=>(bfs.find(f=>f.id===id)||{}).title||'',bkCount=n=>n===1?'كتاب واحد':n===2?'كتابان':(n>=3&&n<=10?n+' كتب':n+' كتاب');
 function bCard(b,showFolder){const pct=bkPct(b);
- return `<div class="card" data-id="${b.id}"><div class="th bk" data-a="open"><img data-t="${b.id}" alt=""><button class="fv${b.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(b.fav?'starf':'star')}</button><div class="pgs"><i style="width:${pct}%"></i></div></div><div class="cb"><h3>${esc(b.title)}</h3><div class="sub">${b.page>1?'صفحة '+b.page+' من '+b.pages+' • '+pct+'%':b.pages+' صفحة'}${b.size?' • '+(b.size/1048576).toFixed(1)+' MB':''}${showFolder&&b.fid?' • '+esc(fTitle(b.fid)):''}</div><div class="row"><button class="btn" data-a="open">${ic('book')} ${b.page>1?'متابعة':'قراءة'}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
+ return `<div class="card${b.done?' bdone':''}" data-id="${b.id}"><div class="th bk" data-a="open"><img data-t="${b.id}" alt=""><button class="fv${b.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(b.fav?'starf':'star')}</button><button class="bdn${b.done?' on':''}" data-a="done" aria-label="${b.done?'إلغاء تمييز القراءة':'تمييز كمقروء'}" title="${b.done?'تمت قراءته':'تمييز كمقروء'}">${ic('check')}</button><div class="pgs"><i style="width:${pct}%"></i></div></div><div class="cb"><h3>${esc(b.title)}</h3><div class="sub">${b.done?'تمت القراءة • '+b.pages+' صفحة':(b.page>1?'صفحة '+b.page+' من '+b.pages+' • '+pct+'%':b.pages+' صفحة')}${b.size?' • '+(b.size/1048576).toFixed(1)+' MB':''}${showFolder&&b.fid?' • '+esc(fTitle(b.fid)):''}</div><div class="row"><button class="btn" data-a="open">${ic('book')} ${b.done?'إعادة':(b.page>1?'متابعة':'قراءة')}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
 function fCard(f){const bs=bks.filter(b=>b.fid===f.id),n=bs.length,avg=n?Math.round(bs.reduce((a,b)=>a+bkPct(b),0)/n):0,last=bs.find(b=>b.id===f.last);
  return `<div class="card" data-id="${f.id}" data-k="fd"><div class="th bk" data-a="open"><div class="mos n${Math.min(4,n)||1}">${bs.slice(0,4).map(b=>`<img data-t="${b.id}" alt="">`).join('')}</div><button class="fv${f.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(f.fav?'starf':'star')}</button><span class="bd">${ic('folder')} ${bkCount(n)}</span><div class="pgs"><i style="width:${avg}%"></i></div></div><div class="cb"><h3>${esc(f.title)}</h3><div class="sub">${last?'آخر قراءة: '+esc(last.title):'لم تبدأ بعد'} • ${avg}%</div><div class="row"><button class="btn" data-a="${last?'cont':'open'}">${ic(last?'book':'folder')} ${last?'متابعة':'فتح'}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
 function renderB(){if(bfOpen&&!bfs.some(f=>f.id===bfOpen))bfOpen=null;
@@ -698,7 +704,7 @@ $('#bgrid').onclick=async e=>{const c=e.target.closest('.card'),a=e.target.close
   if(act==='fav'){f.fav=!f.fav;SV('bfs',bfs);renderB()}else if(act==='menu')cardMenu(a,f,'fd');
   else if(act==='cont'){const b=bks.find(x=>x.id===f.last&&x.fid===f.id);b?openBook(b):bfSet(f.id)}else bfSet(f.id);return}
  const b=bks.find(x=>x.id==c.dataset.id);if(!b)return;
- if(act==='fav'){b.fav=!b.fav;SV('bks',bks);renderB()}else if(act==='menu')cardMenu(a,b,'bk');else openBook(b)};
+ if(act==='fav'){b.fav=!b.fav;SV('bks',bks);renderB()}else if(act==='done'){b.done=b.done?0:1;SV('bks',bks);renderB()}else if(act==='menu')cardMenu(a,b,'bk');else openBook(b)};
 // reader
 const io2=new IntersectionObserver(es=>es.forEach(x=>{const p=pgs[x.target.dataset.n-1];if(!p)return;p.vis=x.isIntersecting;x.isIntersecting?rp(p):rel(p)}),{root:rs,rootMargin:'120% 0px'});
 function rel(p){if(p.task)try{p.task.cancel()}catch(e){}p.el.replaceChildren();p.sw=0}
@@ -798,12 +804,12 @@ function mk(n){const k=n+'|'+(rb.pz||1).toFixed(2)+'|'+PS.clientWidth+'x'+PS.cli
  pcache.set(k,pr);pr.catch(()=>pcache.delete(k));if(pcache.size>6)pcache.delete(pcache.keys().next().value);return pr}
 const rst=el=>{el.style.transform='';el.style.zIndex='';el.lastChild.style.opacity=0},setBox=el=>{pbk.style.width=el.dataset.w+'px';pbk.style.height=el.dataset.h+'px'};
 function prefetch(n){[n+1,n-1].forEach(m=>{if(m>=1&&m<=doc.numPages)mk(m).then(el=>{if(rb&&rb.page===n)nb[m]=el}).catch(()=>{})})}
-async function showPage(n){if(!doc)return;n=clamp(n|0,1,doc.numPages);const t=++tok;nb={};rb.page=n;rb.y=0;SV('bks',bks);$('#pn').value=$('#sl').value=n;
- PS.style.touchAction='none';let el;try{el=await mk(n)}catch(e){return}if(t!==tok)return;rst(el);pbk.replaceChildren(el);setBox(el);prefetch(n)}
+async function showPage(n){if(!doc)return;n=clamp(n|0,1,doc.numPages);const sx=PS.scrollLeft,sy=PS.scrollTop,t=++tok;nb={};rb.page=n;rb.y=0;SV('bks',bks);$('#pn').value=$('#sl').value=n;
+ PS.style.touchAction='none';let el;try{el=await mk(n)}catch(e){return}if(t!==tok)return;rst(el);pbk.replaceChildren(el);setBox(el);if((rb.pz||1)>1.02){PS.scrollLeft=sx;PS.scrollTop=sy}prefetch(n)}
 function ang(top,bot,a){top.style.transform='rotateY('+(rdir=='rtl'?a:-a)+'deg)';top.lastChild.style.opacity=a/90*.75;bot.lastChild.style.opacity=(1-a/90)*.45}
 function anim(a0,a1,top,bot,ms){return new Promise(res=>{const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ang(top,bot,a0+(a1-a0)*e);k<1?requestAnimationFrame(f):res()})(t0)})}
-function fin(top,bot,fwd,ok,m){const keep=ok?(fwd?bot:top):(fwd?top:bot),drop=keep===top?bot:top;drop.remove();rst(keep);
- if(ok){rb.page=m;rb.y=0;SV('bks',bks);$('#pn').value=$('#sl').value=m;setBox(keep);if((rb.pz||1)>1.02)PS.scrollTop=fwd?0:PS.scrollHeight;nb={};prefetch(m)}setFl(0)}
+function fin(top,bot,fwd,ok,m){const sx=PS.scrollLeft,sy=PS.scrollTop,keep=ok?(fwd?bot:top):(fwd?top:bot),drop=keep===top?bot:top;drop.remove();rst(keep);
+ if(ok){rb.page=m;rb.y=0;SV('bks',bks);$('#pn').value=$('#sl').value=m;setBox(keep);if((rb.pz||1)>1.02){PS.scrollLeft=sx;PS.scrollTop=sy}nb={};prefetch(m)}setFl(0)}
 function lay(top,bot,a){rst(top);rst(bot);top.style.zIndex=2;bot.style.zIndex=1;[bot,top].forEach(x=>x.parentNode||pbk.appendChild(x));ang(top,bot,a)}
 async function flipTo(m){if(!doc||fl||m<1||m>doc.numPages||m===rb.page)return;
  if(Math.abs(m-rb.page)>1)return showPage(m);
@@ -1137,7 +1143,7 @@ async function runDl(){dlRun=true;
    catch(e){if(e&&e.name==='AbortError'){cancelled=true;break}toast('تعذر تنزيل «'+label+'»: '+((e&&e.message)||'خطأ'));if(e&&/Quota/i.test(e.name||''))break}}
   if(cancelled){dlq.length=0;toast('أُلغي التنزيل')}else toast(okc?(inPlace?'اكتمل تنزيل '+okc+' من '+total+' داخل القائمة الحالية':'اكتمل تنزيل '+okc+' من '+total+'. افتحه من المكتبة (وسم محلي)'):'لم يكتمل أي تنزيل')}
  dlBar('');dlRun=false}
-function dlUI(){const id=curVid(),done=!!(cur&&!cur.local&&id&&dls[id]);$('#dl').classList.toggle('dn',done);$('#dl').innerHTML=ic(done?'trash':'down')+'<span>'+(done?'حذف التنزيل':'تنزيل')+'</span>'}
+function dlUI(){const id=curVid(),done=!!(cur&&!cur.local&&id&&dls[id]),b=$('#dl'),lbl=done?'حذف التنزيل':'تنزيل للتشغيل دون اتصال';b.classList.toggle('dn',done);b.title=lbl;b.setAttribute('aria-label',lbl);b.innerHTML=ic(done?'trash':'down')+'<span>'+(done?'حذف التنزيل':'تنزيل')+'</span>'}
 function delDownload(ytid){const e=dls[ytid];if(!e)return;if(!confirm('حذف النسخة المنزّلة من «'+(titles[e.fid]||titles[ytid]||'الفيديو')+'» من هذا الجهاز؟'))return;
  const it=!e.inPlace&&pls.find(p=>p.id===e.folder);
  if(it){it.vids=(it.vids||[]).filter(x=>x!==e.fid);it.n=it.vids.length;if(!it.n)pls=pls.filter(p=>p!==it);else if(it.idx>=it.n){it.idx=it.n-1;it.t=0}}
@@ -1298,7 +1304,7 @@ function renderH(){
 $('#h-pl').onclick=e=>{const go=e.target.closest('[data-go]');if(go)return setTab(go.dataset.go);onPlClick(e)};
 $('#h-bk').onclick=e=>{const go=e.target.closest('[data-go]');if(go)return setTab(go.dataset.go);
  const c=e.target.closest('.card'),a=e.target.closest('[data-a]');if(!c||!a)return;const b=bks.find(x=>x.id==c.dataset.id);if(!b)return;
- if(a.dataset.a==='fav'){b.fav=!b.fav;SV('bks',bks);renderH()}else if(a.dataset.a==='menu')cardMenu(a,b,'bk');else openBook(b)};
+ if(a.dataset.a==='fav'){b.fav=!b.fav;SV('bks',bks);renderH()}else if(a.dataset.a==='done'){b.done=b.done?0:1;SV('bks',bks);renderH()}else if(a.dataset.a==='menu')cardMenu(a,b,'bk');else openBook(b)};
 function swSet(id,val){document.querySelectorAll('#'+id+' .swb').forEach(b=>b.classList.toggle('on',b.dataset.v===String(val)))}
 function tgSet(id,on){const e=$('#'+id);if(e){e.classList.toggle('on',!!on);e.setAttribute('aria-checked',on?'true':'false')}}
 function renderS(){
