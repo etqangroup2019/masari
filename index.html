@@ -380,7 +380,7 @@ body.bk-dragging,body.bk-dragging *{user-select:none!important;-webkit-user-sele
 <section id="th" hidden><div class="hgrid"><div class="hsec"><div class="hsec-t"><svg class="i"><use href="#i-video"/></svg><span>آخر قائمة تشغيل / فيديو</span></div><div id="h-pl"></div></div><div class="hsec"><div class="hsec-t"><svg class="i"><use href="#i-book"/></svg><span>آخر كتاب مفتوح</span></div><div id="h-bk"></div></div></div></section>
 <dialog id="tocd"><div class="toch"><h3>فهرس الكتاب</h3><button class="ib" id="tocx" aria-label="إغلاق"><svg class="i"><use href="#i-close"/></svg></button></div><div class="tocbar"><input id="tocq" type="search" placeholder="ابحث في الفهرس…" autocomplete="off"><input id="tocp" type="number" min="1" placeholder="صفحة"><button class="btn sec" id="tocgo">انتقال</button></div><button class="btn sec" id="tocscan">جلب الموضوعات من صفحات الفهرس</button><div id="tocl"></div></dialog>
 <div id="tv"><div id="empty">لا يوجد شيء بعد.<br>اضغط ＋ وألصق رابط فيديو أو قائمة تشغيل من يوتيوب لتبدأ مسارك.</div>
-<div class="nr" id="nr" hidden></div><main id="grid"></main></div><div id="tb" hidden><div id="bempty" style="text-align:center;color:var(--mut);padding:70px 24px;line-height:2">لا توجد كتب بعد.<br>اضغط ＋ لإضافة ملف PDF أو مجلد كتب من جهازك.</div><div id="bfh" hidden><button class="ib" id="bfback" aria-label="رجوع"><svg class="i"><use href="#i-chr"/></svg></button><b id="bft"></b><span class="sub" id="bfc"></span></div>
+<div class="nr" id="nr" hidden></div><main id="grid"></main></div><div id="tb" hidden><div id="bempty" style="text-align:center;color:var(--mut);padding:70px 24px;line-height:2">لا توجد كتب بعد.<br>اضغط ＋ لإضافة ملف PDF أو مجلد كتب من جهازك.</div><div id="bfh" hidden><button class="ib" id="bfback" aria-label="رجوع"><svg class="i"><use href="#i-chr"/></svg></button><div style="flex:1;min-width:0"><b id="bft" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b><span class="sub" id="bfp" hidden style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div><span class="sub" id="bfc"></span></div>
 <div class="nr" id="bnr" hidden></div><main id="bgrid"></main></div>
 <section id="ts" hidden>
  <div class="sgrp"><div class="sgrp-t"><svg class="i"><use href="#i-sun"/></svg><span>المظهر والشاشة</span></div><div class="scard">
@@ -716,27 +716,38 @@ $('#bno').onclick=()=>$('#bd').close();
 function loadPdfjs(){return pdfReady||(pdfReady=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PDFJS+'.min.js';sc.onload=async()=>{try{const w=await(await fetch(PDFJS+'.worker.min.js')).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}));res()}catch(e){rej(e)}};sc.onerror=()=>rej(new Error('pdfjs'));document.head.appendChild(sc)}).catch(e=>{pdfReady=null;throw e}))}
 async function mkThumb(pdf){const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:240/v0.width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c.toDataURL('image/jpeg',.7)}
 const bkPct=b=>b.done?100:(b.pages>1?Math.round((b.page-1)/(b.pages-1)*100):0),fTitle=id=>(bfs.find(f=>f.id===id)||{}).title||'',bkCount=n=>n===1?'كتاب واحد':n===2?'كتابان':(n>=3&&n<=10?n+' كتب':n+' كتاب');
+const fdCount=n=>n===1?'مجموعة فرعية':n===2?'مجموعتان فرعيتان':(n>=3&&n<=10?n+' مجموعات فرعية':n+' مجموعة فرعية');
+function fDesc(fid){const s=new Set([fid]),q=[fid];while(q.length){const p=q.shift();bfs.forEach(f=>{if(f.pid===p&&!s.has(f.id)){s.add(f.id);q.push(f.id)}})}return s}
+function fBooksAll(fid){const s=fDesc(fid);return bks.filter(b=>s.has(b.fid))}
+function fPath(fid){const out=[],seen=new Set();let id=fid;while(id&&!seen.has(id)){seen.add(id);const fo=bfs.find(x=>x.id===id);if(!fo)break;out.unshift(fo);id=fo.pid||null}return out}
+function fPathStr(fid){return fPath(fid).map(x=>x.title).join(' / ')}
 function bCard(b,showFolder){const pct=bkPct(b);
- return `<div class="card${b.done?' bdone':''}" data-id="${b.id}"><div class="th bk" data-a="open"><img data-t="${b.id}" alt="" draggable="false"><button class="fv${b.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(b.fav?'starf':'star')}</button><button class="bdn${b.done?' on':''}" data-a="done" aria-label="${b.done?'إلغاء تمييز القراءة':'تمييز كمقروء'}" title="${b.done?'تمت قراءته':'تمييز كمقروء'}">${ic('check')}</button><div class="pgs"><i style="width:${pct}%"></i></div></div><div class="cb"><h3>${esc(b.title)}</h3><div class="sub">${b.done?'تمت القراءة • '+b.pages+' صفحة':(b.page>1?'صفحة '+b.page+' من '+b.pages+' • '+pct+'%':b.pages+' صفحة')}${b.size?' • '+(b.size/1048576).toFixed(1)+' MB':''}${showFolder&&b.fid?' • '+esc(fTitle(b.fid)):''}</div><div class="row"><button class="btn" data-a="open">${ic('book')} ${b.done?'إعادة':(b.page>1?'متابعة':'قراءة')}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
-function fCard(f){const bs=bks.filter(b=>b.fid===f.id),n=bs.length,avg=n?Math.round(bs.reduce((a,b)=>a+bkPct(b),0)/n):0,last=bs.find(b=>b.id===f.last);
+ return `<div class="card${b.done?' bdone':''}" data-id="${b.id}"><div class="th bk" data-a="open"><img data-t="${b.id}" alt="" draggable="false"><button class="fv${b.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(b.fav?'starf':'star')}</button><button class="bdn${b.done?' on':''}" data-a="done" aria-label="${b.done?'إلغاء تمييز القراءة':'تمييز كمقروء'}" title="${b.done?'تمت قراءته':'تمييز كمقروء'}">${ic('check')}</button><div class="pgs"><i style="width:${pct}%"></i></div></div><div class="cb"><h3>${esc(b.title)}</h3><div class="sub">${b.done?'تمت القراءة • '+b.pages+' صفحة':(b.page>1?'صفحة '+b.page+' من '+b.pages+' • '+pct+'%':b.pages+' صفحة')}${b.size?' • '+(b.size/1048576).toFixed(1)+' MB':''}${showFolder&&b.fid?' • '+esc(fPathStr(b.fid)):''}</div><div class="row"><button class="btn" data-a="open">${ic('book')} ${b.done?'إعادة':(b.page>1?'متابعة':'قراءة')}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
+function fCard(f,showPath){const bs=fBooksAll(f.id),subs=bfs.filter(x=>x.pid===f.id).length,n=bs.length,avg=n?Math.round(bs.reduce((a,b)=>a+bkPct(b),0)/n):0,last=bs.find(b=>b.id===f.last);
  const mos=n?`<div class="mos n${Math.min(4,n)}">${bs.slice(0,4).map(b=>`<img data-t="${b.id}" alt="" draggable="false">`).join('')}</div>`:`<div class="mos n1 empty">${ic('folder')}</div>`;
- return `<div class="card" data-id="${f.id}" data-k="fd"><div class="th bk" data-a="open">${mos}<button class="fv${f.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(f.fav?'starf':'star')}</button><span class="bd">${ic('folder')} ${bkCount(n)}</span><div class="pgs"><i style="width:${avg}%"></i></div></div><div class="cb"><h3>${esc(f.title)}</h3><div class="sub">${last?'آخر قراءة: '+esc(last.title):(n?'لم تبدأ بعد':'مجموعة فارغة')} • ${avg}%</div><div class="row"><button class="btn" data-a="${last?'cont':'open'}">${ic(last?'book':'folder')} ${last?'متابعة':'فتح'}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
+ const subTxt=(last?'آخر قراءة: '+esc(last.title):(subs?fdCount(subs):(n?'لم تبدأ بعد':'مجموعة فارغة')))+(showPath&&f.pid?' • '+esc(fPathStr(f.pid)):'')+' • '+avg+'%';
+ return `<div class="card" data-id="${f.id}" data-k="fd"><div class="th bk" data-a="open">${mos}<button class="fv${f.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(f.fav?'starf':'star')}</button><span class="bd">${ic('folder')} ${bkCount(n)}</span><div class="pgs"><i style="width:${avg}%"></i></div></div><div class="cb"><h3>${esc(f.title)}</h3><div class="sub">${subTxt}</div><div class="row"><button class="btn" data-a="${last?'cont':'open'}">${ic(last?'book':'folder')} ${last?'متابعة':'فتح'}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
 function renderB(){if(bfOpen&&!bfs.some(f=>f.id===bfOpen))bfOpen=null;
  const fo=bfOpen?bfs.find(f=>f.id===bfOpen):null,tb=tk(qs.b),items=[];
- if(fo)bks.forEach(b=>{if(b.fid===fo.id)items.push({k:'bk',o:b})});
- else if(tb.length){bfs.forEach(f=>items.push({k:'fd',o:f}));bks.forEach(b=>items.push({k:'bk',o:b}))}
- else{bfs.forEach(f=>items.push({k:'fd',o:f}));bks.forEach(b=>{if(!b.fid)items.push({k:'bk',o:b})})}
- const sh=items.filter(x=>(!tb.length||mtc(x.o.title,tb))&&(!qfo.b||x.o.fav));sh.sort((a,b)=>(b.o.fav?1:0)-(a.o.fav?1:0));
- $('#bfh').hidden=!fo;if(fo){$('#bft').textContent=fo.title;$('#bfc').textContent=bkCount(bks.filter(b=>b.fid===fo.id).length)}
+ if(fo){
+  if(tb.length){const ds=fDesc(fo.id);bfs.forEach(f=>{if(f.id!==fo.id&&ds.has(f.id))items.push({k:'fd',o:f})});bks.forEach(b=>{if(ds.has(b.fid))items.push({k:'bk',o:b})})}
+  else{bfs.forEach(f=>{if(f.pid===fo.id)items.push({k:'fd',o:f})});bks.forEach(b=>{if(b.fid===fo.id)items.push({k:'bk',o:b})})}
+ }else if(tb.length){bfs.forEach(f=>items.push({k:'fd',o:f}));bks.forEach(b=>items.push({k:'bk',o:b}))}
+ else{bfs.forEach(f=>{if(!f.pid)items.push({k:'fd',o:f})});bks.forEach(b=>{if(!b.fid)items.push({k:'bk',o:b})})}
+ const sh=items.filter(x=>(!tb.length||mtc(x.o.title,tb))&&(!qfo.b||x.o.fav));
+ sh.sort((a,b)=>(b.o.fav?1:0)-(a.o.fav?1:0)||(a.k==='fd'&&b.k!=='fd'?-1:a.k!=='fd'&&b.k==='fd'?1:0));
+ $('#bfh').hidden=!fo;
+ if(fo){const ps=fPath(fo.id).slice(0,-1);$('#bft').textContent=fo.title;$('#bfp').hidden=!ps.length;$('#bfp').textContent=ps.length?'المكتبة الرئيسية / '+ps.map(x=>x.title).join(' / '):'';
+  const sc=bfs.filter(x=>x.pid===fo.id).length,bc=fBooksAll(fo.id).length;$('#bfc').textContent=sc?fdCount(sc)+' • '+bkCount(bc):bkCount(bc)}
  $('#bempty').hidden=!!(bks.length||bfs.length);$('#bnr').hidden=!((bks.length||bfs.length)&&!sh.length);
- $('#bnr').textContent=tb.length?'لا توجد نتائج مطابقة لـ «'+qs.b.trim()+'»':(qfo.b?'لا توجد عناصر مفضلة بعد. اضغط النجمة على أي كتاب أو مجلد.':'هذا المجلد فارغ.');
- $('#bgrid').innerHTML=sh.map(x=>x.k==='fd'?fCard(x.o):bCard(x.o,!fo&&tb.length)).join('');
+ $('#bnr').textContent=tb.length?'لا توجد نتائج مطابقة لـ «'+qs.b.trim()+'»':(qfo.b?'لا توجد عناصر مفضلة بعد. اضغط النجمة على أي كتاب أو مجلد.':'هذه المجموعة فارغة. أضف كتبًا أو أنشئ مجموعة فرعية من زر +.');
+ $('#bgrid').innerHTML=sh.map(x=>x.k==='fd'?fCard(x.o,!!tb.length):bCard(x.o,!!tb.length)).join('');
  document.querySelectorAll('#bgrid img').forEach(i=>fget('t'+i.dataset.t).then(x=>{if(x)i.src=x;else regenThumb(i.dataset.t,i)}).catch(()=>{}));
  if(tab==='h')renderH()}
 $('#bgrid').onclick=async e=>{const c=e.target.closest('.card'),a=e.target.closest('[data-a]');if(!c||!a)return;const act=a.dataset.a;
  if(c.dataset.k==='fd'){const f=bfs.find(x=>x.id==c.dataset.id);if(!f)return;
   if(act==='fav'){f.fav=!f.fav;SV('bfs',bfs);renderB()}else if(act==='menu')cardMenu(a,f,'fd');
-  else if(act==='cont'){const b=bks.find(x=>x.id===f.last&&x.fid===f.id);b?openBook(b):bfSet(f.id)}else bfSet(f.id);return}
+  else if(act==='cont'){const b=fBooksAll(f.id).find(x=>x.id===f.last);b?openBook(b):bfSet(f.id)}else bfSet(f.id);return}
  const b=bks.find(x=>x.id==c.dataset.id);if(!b)return;
  if(act==='fav'){b.fav=!b.fav;SV('bks',bks);renderB()}else if(act==='done'){b.done=b.done?0:1;SV('bks',bks);renderB()}else if(act==='menu')cardMenu(a,b,'bk');else openBook(b)};
 // reader
@@ -1231,17 +1242,24 @@ $('#mi-dir').onclick=()=>{closeMenus();$('#rdr').click()};
 $('#mi-view').onclick=()=>{closeMenus();$('#rvm').click()};
 document.querySelectorAll('#rmenu .swb').forEach(b=>b.onclick=()=>{setRmode(b.dataset.m);rmUI()});
 let cm=null;
-function cardMenu(btn,obj,kind){const m=$('#cmenu');if(!m.hidden&&cm&&cm.obj===obj){m.hidden=true;return}cm={obj,kind};$('#cm-move').hidden=kind!=='bk';$('#cm-out').hidden=!(kind==='bk'&&obj.fid);placeMenu(m,btn)}
-$('#cm-move').onclick=()=>{closeMenus();if(cm&&cm.kind==='bk')openMoveBook(cm.obj)};
-$('#cm-out').onclick=()=>{closeMenus();if(cm&&cm.kind==='bk')moveBookTo(cm.obj,null)};
+function cardMenu(btn,obj,kind){const m=$('#cmenu');if(!m.hidden&&cm&&cm.obj===obj){m.hidden=true;return}cm={obj,kind};
+ $('#cm-move').hidden=kind!=='bk'&&kind!=='fd';
+ $('#cm-out').hidden=!((kind==='bk'&&obj.fid)||(kind==='fd'&&obj.pid));
+ placeMenu(m,btn)}
+$('#cm-move').onclick=()=>{closeMenus();if(!cm)return;cm.kind==='bk'?openMoveBook(cm.obj):cm.kind==='fd'?openMoveFolder(cm.obj):0};
+$('#cm-out').onclick=()=>{closeMenus();if(!cm)return;if(cm.kind==='bk'){const f=bfs.find(x=>x.id===cm.obj.fid);moveBookTo(cm.obj,f&&f.pid?f.pid:null)}else if(cm.kind==='fd'){const p=bfs.find(x=>x.id===cm.obj.pid);moveFolderTo(cm.obj,p&&p.pid?p.pid:null)}};
 $('#cm-edit').onclick=()=>{closeMenus();if(cm)ren(cm.obj,cm.kind)};
 $('#cm-del').onclick=()=>{closeMenus();if(!cm)return;cm.kind==='pl'?delP(cm.obj):cm.kind==='fd'?delF(cm.obj):delB(cm.obj)};
 function _markDel(k,o){if(!o||!o.id)return;syncMeta.deleted[k]=syncMeta.deleted[k]||{};syncMeta.deleted[k][o.id]={id:o.id,title:o.title||'',deletedAt:Date.now()};_itemSnap[k].delete(o.id);_saveSyncMeta()}
 function delP(p){if(confirm('حذف «'+p.title+'» وتقدّمك فيها؟')){if(cur&&cur.id==p.id){try{player.stopVideo()}catch(e){}cur=null;$('#mini').style.display='none'}if(LS('lastPl')===p.id)SV('lastPl',null);_markDel('pls',p);pls=pls.filter(x=>x!=p);if(p.local)(p.vids||[]).forEach(delLocal);save();render()}}
 async function delB(b){if(confirm('حذف «'+b.title+'» ونسخته المحفوظة وتقدّمك؟')){await fdel(b.id);await fdel('t'+b.id);if(LS('lastBk')===b.id)SV('lastBk',null);_markDel('bks',b);bks=bks.filter(x=>x!=b);SV('bks',bks);
  if(b.fid){const fd=bfs.find(f=>f.id===b.fid);if(fd&&fd.last===b.id){fd.last=null;SV('bfs',bfs)}}renderB()}}
-async function delF(f){const bs=bks.filter(b=>b.fid===f.id);if(confirm('حذف المجلد «'+f.title+'» وجميع كتبه ('+bs.length+') من الجهاز؟')){for(const b of bs){await fdel(b.id);await fdel('t'+b.id);_markDel('bks',b);if(LS('lastBk')===b.id)SV('lastBk',null)}
- _markDel('bfs',f);bks=bks.filter(b=>b.fid!==f.id);bfs=bfs.filter(x=>x!==f);SV('bks',bks);SV('bfs',bfs);if(bfOpen===f.id){bfOpen=null;SV('bfo',null)}renderB()}}
+async function delF(f){const ds=fDesc(f.id),bs=bks.filter(b=>ds.has(b.fid)),subN=ds.size-1;
+ const msg='حذف المجموعة «'+f.title+'»'+(subN?' ومجموعاتها الفرعية ('+subN+')':'')+' وجميع كتبها ('+bs.length+') من الجهاز؟';
+ if(confirm(msg)){for(const b of bs){await fdel(b.id);await fdel('t'+b.id);_markDel('bks',b);if(LS('lastBk')===b.id)SV('lastBk',null)}
+  bfs.filter(x=>ds.has(x.id)).forEach(x=>_markDel('bfs',x));
+  bks=bks.filter(b=>!ds.has(b.fid));bfs=bfs.filter(x=>!ds.has(x.id));
+  SV('bks',bks);SV('bfs',bfs);if(bfOpen&&ds.has(bfOpen)){bfOpen=f.pid||null;SV('bfo',bfOpen)}renderB()}}
 // ---- books: import several PDFs / a whole folder, and rebuild a missing cover
 const isPdfFile=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf';
 async function importBooks(list){const fs=[...list].filter(isPdfFile);if(!fs.length){toast('لم أجد ملفات PDF');return}
@@ -1288,22 +1306,25 @@ async function importBooks(list){const fs=[...list].filter(isPdfFile);if(!fs.len
    }}
   catch(e){toast('تعذر إضافة «'+f.name+'» (ملف تالف أو المساحة؟)')}}
  toast('تمت إضافة '+ok+' من '+jobs.length+' كتاب'+(fmap.size?' في '+fmap.size+' مجلد':''))}
-$('#bfback').onclick=()=>bfSet(null);
+$('#bfback').onclick=()=>{const fo=bfOpen?bfs.find(x=>x.id===bfOpen):null;bfSet(fo&&fo.pid?fo.pid:null)};
 $('#bfb').onclick=()=>$('#bfm').click();$('#bfd').onclick=()=>$('#bfo').click();
 [$('#bfm'),$('#bfo')].forEach(inp=>inp.onchange=async()=>{const fs=[...inp.files];inp.value='';$('#bd').close();if(fs.length)await importBooks(fs)});
 let bfs=LS('bfs')||[],bfOpen=LS('bfo')||null;function bfSet(id){bfOpen=id||null;SV('bfo',bfOpen);renderB()}
-// ---- book groups: create, move between groups / remove to root, and long-press drag & drop
-let mvbTarget=null,nfForBook=null,nfForPair=null;
-function createBookGroup(name){const t=(name||'').trim();if(!t)return null;const fo={id:'f'+rid_(),title:t,fav:false,last:null};bfs.unshift(fo);SV('bfs',bfs);renderB();return fo}
-function openNewGroup(forBook,forPair){nfForBook=forBook||null;nfForPair=forPair||null;$('#nfnm').value='';$('#nfdlg').showModal();setTimeout(()=>$('#nfnm').focus(),60)}
-$('#bnewf').onclick=()=>{$('#bd').close();openNewGroup(null)};
-$('#nfno').onclick=()=>{nfForBook=null;nfForPair=null;$('#nfdlg').close()};
+// ---- book groups & sub-groups: create, move between groups / remove to parent/root, and long-press drag & drop
+let mvbTarget=null,mvbKind='bk',nfForBook=null,nfForPair=null,nfParent=null;
+function createBookGroup(name,pid){const t=(name||'').trim();if(!t)return null;const fo={id:'f'+rid_(),title:t,fav:false,last:null};if(pid&&bfs.some(x=>x.id===pid))fo.pid=pid;bfs.unshift(fo);SV('bfs',bfs);renderB();return fo}
+function openNewGroup(forBook,forPair,pid){nfForBook=forBook||null;nfForPair=forPair||null;nfParent=pid!==undefined?pid:(bfOpen||null);
+ $('#nfdlg h3').textContent=nfParent?'إنشاء مجموعة فرعية جديدة':'إنشاء مجموعة كتب جديدة';
+ $('#nfnm').value='';$('#nfdlg').showModal();setTimeout(()=>$('#nfnm').focus(),60)}
+$('#bnewf').onclick=()=>{$('#bd').close();openNewGroup(null,null,bfOpen||null)};
+$('#nfno').onclick=()=>{nfForBook=null;nfForPair=null;nfParent=null;$('#nfdlg').close()};
 $('#nfnm').onkeydown=e=>{if(e.key==='Enter')$('#nfok').click()};
 $('#nfok').onclick=()=>{const t=$('#nfnm').value.trim();if(!t){toast('اكتب اسم المجموعة');return}
- const fo=createBookGroup(t);$('#nfdlg').close();
+ const parentId=nfParent;nfParent=null;
+ const fo=createBookGroup(t,parentId);$('#nfdlg').close();
  if(nfForPair&&nfForPair.length){const pair=nfForPair;nfForPair=null;pair.forEach(b=>{if(b.fid){const oldF=bfs.find(f=>f.id===b.fid);if(oldF&&oldF.last===b.id)oldF.last=null}b.fid=fo.id});SV('bfs',bfs);SV('bks',bks);renderB();toast('تم إنشاء المجموعة «'+fo.title+'» وضم '+bkCount(pair.length))}
  else if(nfForBook){const b=nfForBook;nfForBook=null;moveBookTo(b,fo.id)}
- else toast('تم إنشاء المجموعة «'+fo.title+'»')};
+ else toast(fo.pid?'تم إنشاء المجموعة الفرعية «'+fo.title+'»':'تم إنشاء المجموعة «'+fo.title+'»')};
 function moveBookTo(b,fid){if(!b)return;const target=fid||undefined,prev=b.fid||undefined;
  if(prev===target){toast(target?'الكتاب موجود بالفعل في هذه المجموعة':'الكتاب بالفعل خارج المجموعات');return}
  if(prev){const oldF=bfs.find(f=>f.id===prev);if(oldF&&oldF.last===b.id){oldF.last=null;SV('bfs',bfs)}}
@@ -1311,55 +1332,78 @@ function moveBookTo(b,fid){if(!b)return;const target=fid||undefined,prev=b.fid||
  SV('bks',bks);renderB();if(tab==='h')renderH();
  if(target){const fo=bfs.find(f=>f.id===target);toast('تم نقل «'+b.title+'» إلى «'+(fo?fo.title:'المجموعة')+'»')}
  else toast('تم إخراج «'+b.title+'» إلى المكتبة الرئيسية')}
-function openMoveBook(b){mvbTarget=b;$('#mvb-t').textContent='نقل الكتاب';$('#mvb-s').textContent=b.title;
- const l=$('#mvblist'),curFid=b.fid||null;
+function moveFolderTo(f,pid){if(!f)return;const target=pid||undefined,prev=f.pid||undefined;
+ if(prev===target){toast(target?'المجموعة موجودة بالفعل هنا':'المجموعة بالفعل في المكتبة الرئيسية');return}
+ if(target&&fDesc(f.id).has(target)){toast('لا يمكن نقل مجموعة داخل نفسها أو مجموعتها الفرعية');return}
+ if(target)f.pid=target;else delete f.pid;
+ SV('bfs',bfs);renderB();
+ if(target){const p=bfs.find(x=>x.id===target);toast('تم نقل «'+f.title+'» داخل «'+(p?p.title:'المجموعة')+'»')}
+ else toast('تم إخراج «'+f.title+'» إلى المكتبة الرئيسية')}
+function _renderMoveList(curFid,excludeSet){
+ const l=$('#mvblist');
  const rows=[`<button class="mvbi${!curFid?' on':''}" data-fid=""><svg class="i"><use href="#i-home"/></svg><b>المكتبة الرئيسية (بدون مجموعة)</b><small>${!curFid?'الحالي':''}</small></button>`];
- bfs.forEach(f=>{const cnt=bks.filter(x=>x.fid===f.id).length,on=curFid===f.id;
-  rows.push(`<button class="mvbi${on?' on':''}" data-fid="${f.id}"><svg class="i"><use href="#i-folder"/></svg><b>${esc(f.title)}</b><small>${on?'الحالي':bkCount(cnt)}</small></button>`)});
- l.innerHTML=rows.join('');$('#mvbdlg').showModal()}
-$('#mvblist').onclick=e=>{const btn=e.target.closest('.mvbi');if(!btn||!mvbTarget)return;const fid=btn.dataset.fid||null,b=mvbTarget;mvbTarget=null;$('#mvbdlg').close();moveBookTo(b,fid)};
-$('#mvb-new').onclick=()=>{const b=mvbTarget;mvbTarget=null;$('#mvbdlg').close();openNewGroup(b)};
+ const walk=(pid,lv)=>bfs.filter(f=>(f.pid||null)===(pid||null)).forEach(f=>{
+  if(excludeSet&&excludeSet.has(f.id))return;
+  const cnt=fBooksAll(f.id).length,on=curFid===f.id;
+  rows.push(`<button class="mvbi${on?' on':''}" data-fid="${f.id}" style="padding-inline-start:${12+Math.min(lv,5)*18}px"><svg class="i"><use href="#i-folder"/></svg><b>${esc(f.title)}</b><small>${on?'الحالي':bkCount(cnt)}</small></button>`);
+  walk(f.id,lv+1)});
+ walk(null,0);
+ l.innerHTML=rows.join('')}
+function openMoveBook(b){mvbTarget=b;mvbKind='bk';$('#mvb-t').textContent='نقل الكتاب';$('#mvb-s').textContent=b.title;$('#mvb-new').hidden=false;
+ _renderMoveList(b.fid||null,null);$('#mvbdlg').showModal()}
+function openMoveFolder(f){mvbTarget=f;mvbKind='fd';$('#mvb-t').textContent='نقل المجموعة';$('#mvb-s').textContent=f.title;$('#mvb-new').hidden=true;
+ _renderMoveList(f.pid||null,fDesc(f.id));$('#mvbdlg').showModal()}
+$('#mvblist').onclick=e=>{const btn=e.target.closest('.mvbi');if(!btn||!mvbTarget)return;const fid=btn.dataset.fid||null,t=mvbTarget,k=mvbKind;mvbTarget=null;$('#mvbdlg').close();k==='fd'?moveFolderTo(t,fid):moveBookTo(t,fid)};
+$('#mvb-new').onclick=()=>{const b=mvbTarget;mvbTarget=null;$('#mvbdlg').close();openNewGroup(b,null,bfOpen||null)};
 $('#mvb-no').onclick=()=>{mvbTarget=null;$('#mvbdlg').close()};
-// long-press drag & drop for books (move to group, remove to root, or drop on another book to create group)
+// long-press drag & drop for books & folders (move into group/sub-group, remove to parent/root, or book-on-book to create group/sub-group)
 const bdropbar=$('#bdropbar'),bghost=$('#bdrag-ghost');
 let bdrag=null,bsuppressClick=false;
 function _bdragClearOver(){document.querySelectorAll('.drop-over,.drop-over-book').forEach(el=>{el.classList.remove('drop-over');el.classList.remove('drop-over-book')})}
 function _bdragHit(x,y){const els=document.elementsFromPoint(x,y);
+ const curParent=bdrag?(bdrag.kind==='fd'?(bdrag.obj.pid||null):(bdrag.obj.fid||null)):null;
  for(const el of els){
   const dz=el.closest&&el.closest('.bdropz[data-drop]');
   if(dz)return{el:dz,cls:'drop-over',type:'move',fid:dz.dataset.drop==='__root__'?null:dz.dataset.drop};
-  if(bdrag&&bdrag.book.fid&&el.closest&&el.closest('#bfback'))return{el:$('#bfback'),cls:'drop-over',type:'move',fid:null};
+  if(curParent&&el.closest&&el.closest('#bfback')){const cf=bfs.find(f=>f.id===curParent);return{el:$('#bfback'),cls:'drop-over',type:'move',fid:cf&&cf.pid?cf.pid:null}}
   const fd=el.closest&&el.closest('#bgrid .card[data-k=fd]');
-  if(fd&&bdrag&&fd.dataset.id!==bdrag.book.fid)return{el:fd,cls:'drop-over',type:'move',fid:fd.dataset.id};
-  const bc=el.closest&&el.closest('#bgrid .card:not([data-k=fd])');
-  if(bc&&bdrag&&bc!==bdrag.card)return{el:bc,cls:'drop-over-book',type:'group',bookId:bc.dataset.id}}
+  if(fd&&bdrag&&fd!==bdrag.card&&fd.dataset.id!==curParent){
+   if(bdrag.kind==='fd'&&fDesc(bdrag.obj.id).has(fd.dataset.id))continue;
+   return{el:fd,cls:'drop-over',type:'move',fid:fd.dataset.id}}
+  if(bdrag&&bdrag.kind==='bk'){
+   const bc=el.closest&&el.closest('#bgrid .card:not([data-k=fd])');
+   if(bc&&bc!==bdrag.card)return{el:bc,cls:'drop-over-book',type:'group',bookId:bc.dataset.id}}}
  return null}
 function _bdragStart(d){d.active=true;bsuppressClick=true;if(navigator.vibrate)try{navigator.vibrate(35)}catch(e){}
  closeMenus();d.card.classList.add('dragging');document.body.classList.add('bk-dragging');
  const img=d.card.querySelector('img'),gimg=bghost.querySelector('img');
  if(img&&img.src){gimg.src=img.src;gimg.hidden=false}else gimg.hidden=true;
- bghost.querySelector('span').textContent=d.book.title;bghost.hidden=false;bghost.style.left=d.lx+'px';bghost.style.top=d.ly+'px';
- const parts=[];
- if(d.book.fid){parts.push(`<div class="bdropz" data-drop="__root__">${ic('home')}<span>إخراج إلى المكتبة الرئيسية</span></div>`);
-  bfs.filter(f=>f.id!==d.book.fid).forEach(f=>parts.push(`<div class="bdropz" data-drop="${f.id}">${ic('folder')}<span>${esc(f.title)}</span></div>`))}
- else{parts.push(`<span class="bdhint">${ic('folder')} أسقط فوق مجموعة للإضافة، أو فوق كتاب آخر لإنشاء مجموعة جديدة</span>`)}
+ bghost.querySelector('span').textContent=d.obj.title;bghost.hidden=false;bghost.style.left=d.lx+'px';bghost.style.top=d.ly+'px';
+ const parts=[],curParent=d.kind==='fd'?(d.obj.pid||null):(d.obj.fid||null);
+ if(curParent){
+  const cf=bfs.find(f=>f.id===curParent);
+  if(cf&&cf.pid){const pf=bfs.find(f=>f.id===cf.pid);if(pf)parts.push(`<div class="bdropz" data-drop="${pf.id}">${ic('folder')}<span>إلى «${esc(pf.title)}»</span></div>`)}
+  parts.push(`<div class="bdropz" data-drop="__root__">${ic('home')}<span>إخراج إلى المكتبة الرئيسية</span></div>`)}
+ else{parts.push(`<span class="bdhint">${ic('folder')} ${d.kind==='fd'?'أسقط فوق مجموعة لنقلها بداخلها':'أسقط فوق مجموعة للإضافة، أو فوق كتاب آخر لإنشاء مجموعة'}</span>`)}
  bdropbar.innerHTML=parts.join('');bdropbar.hidden=false;
- if(!d.book.fid)document.querySelectorAll('#bgrid .card[data-k=fd]').forEach(el=>el.classList.add('drop-ready'))}
+ document.querySelectorAll('#bgrid .card[data-k=fd]').forEach(el=>{
+  if(el!==d.card&&el.dataset.id!==curParent&&!(d.kind==='fd'&&fDesc(d.obj.id).has(el.dataset.id)))el.classList.add('drop-ready')})}
 function _bdragEnd(doDrop){if(!bdrag)return;clearTimeout(bdrag.timer);const d=bdrag;bdrag=null;
  if(d.active){const hit=doDrop&&d.hit?d.hit:null;d.card.classList.remove('dragging');document.body.classList.remove('bk-dragging');
   bghost.hidden=true;bdropbar.hidden=true;bdropbar.innerHTML='';_bdragClearOver();
   document.querySelectorAll('#bgrid .card.drop-ready').forEach(el=>el.classList.remove('drop-ready'));
-  if(hit){if(hit.type==='move')moveBookTo(d.book,hit.fid);
-   else if(hit.type==='group'){const other=bks.find(x=>x.id==hit.bookId);
-    if(other&&other.id!==d.book.id){if(other.fid)moveBookTo(d.book,other.fid);else openNewGroup(null,[other,d.book])}}}
+  if(hit){if(hit.type==='move'){d.kind==='fd'?moveFolderTo(d.obj,hit.fid):moveBookTo(d.obj,hit.fid)}
+   else if(hit.type==='group'&&d.kind==='bk'){const other=bks.find(x=>x.id==hit.bookId);
+    if(other&&other.id!==d.obj.id)openNewGroup(null,[other,d.obj],other.fid||bfOpen||null)}}
   setTimeout(()=>{bsuppressClick=false},120)}}
 $('#bgrid').addEventListener('dragstart',e=>e.preventDefault());
 $('#bgrid').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;
  if(e.target.closest('[data-a=fav],[data-a=done],[data-a=menu]'))return;
- const card=e.target.closest('.card');if(!card||card.dataset.k==='fd')return;
- const book=bks.find(x=>x.id==card.dataset.id);if(!book)return;
+ const card=e.target.closest('.card');if(!card)return;
+ const kind=card.dataset.k==='fd'?'fd':'bk';
+ const obj=kind==='fd'?bfs.find(x=>x.id==card.dataset.id):bks.find(x=>x.id==card.dataset.id);if(!obj)return;
  _bdragEnd(false);
- const d={book,card,pid:e.pointerId,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,active:false,hit:null,timer:null};
+ const d={obj,kind,card,pid:e.pointerId,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,active:false,hit:null,timer:null};
  d.timer=setTimeout(()=>{if(bdrag===d)_bdragStart(d)},280);
  bdrag=d});
 window.addEventListener('pointermove',e=>{if(!bdrag||e.pointerId!==bdrag.pid)return;
