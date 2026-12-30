@@ -231,6 +231,27 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
 #bfh{display:flex;align-items:center;gap:10px;max-width:1200px;margin:10px auto 0;padding:0 16px}#bfh b{flex:1;min-width:0;font-size:1.05rem}
 .mos{display:grid;width:100%;height:100%;gap:2px;background:var(--bd);grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .mos.n1{grid-template-columns:1fr;grid-template-rows:1fr}.mos.n2{grid-template-rows:1fr}.mos img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
+.mos.empty{place-items:center;color:var(--mut);background:color-mix(in srgb,var(--acc) 8%,var(--bd))}.mos.empty .i{width:44px;height:44px;opacity:.65}
+#bgrid .card,#bgrid img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.bk-dragging,body.bk-dragging *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;touch-action:none!important}
+#bgrid .card.dragging{opacity:.38;transform:scale(.96)}
+#bgrid .card[data-k=fd].drop-ready{outline:2px dashed color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:-3px}
+#bgrid .card[data-k=fd].drop-over{outline:3px solid var(--acc);outline-offset:-3px;transform:scale(1.03);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+#bgrid .card.drop-over-book{outline:3px solid var(--acc);outline-offset:2px;transform:scale(1.04);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+#bfback.drop-over{background:var(--acc);color:#fff;border-color:var(--acc);transform:scale(1.12)}
+#bdropbar{position:fixed;inset-inline:12px;top:calc(62px + env(safe-area-inset-top));z-index:55;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:16px;box-shadow:0 12px 34px #0004;max-width:680px;margin-inline:auto;pointer-events:none}
+#bdropbar .bdropz{pointer-events:auto}
+#bdropbar .bdhint{font-size:.82rem;font-weight:600;color:var(--mut);display:inline-flex;align-items:center;gap:6px;text-align:center}
+.bdropz{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;border:1.5px dashed var(--bd);background:var(--bg);color:var(--tx);font-size:.84rem;font-weight:600;transition:background .15s,border-color .15s,transform .15s,color .15s}
+.bdropz .i{width:16px;height:16px;color:var(--acc)}
+.bdropz.drop-over{border-style:solid;border-color:var(--acc);background:var(--acc);color:#fff;transform:scale(1.05)}.bdropz.drop-over .i{color:#fff}
+#bdrag-ghost{position:fixed;z-index:80;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 12px;max-width:240px;background:var(--card);border:2px solid var(--acc);border-radius:14px;box-shadow:0 14px 34px #0005;transform:translate(-50%,-115%)}
+#bdrag-ghost img{width:34px;height:48px;object-fit:cover;border-radius:6px;background:var(--bd);flex:none}
+#bdrag-ghost span{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mvblist{display:grid;gap:6px;max-height:52vh;overflow:auto;margin-top:10px}
+.mvbi{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);text-align:start;font-size:.92rem}
+.mvbi:hover{background:color-mix(in srgb,var(--acc) 10%,var(--bg))}.mvbi.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg));font-weight:600}
+.mvbi .i{width:18px;height:18px;color:var(--acc);flex:none}.mvbi b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mvbi small{color:var(--mut);font-size:.78rem;flex:none}
 .pill.dn{color:#ff5a6e;border-color:#ff5a6e88}
 .dlb{color:var(--acc);margin-inline-start:6px}.dlb .i{width:13px;height:13px;vertical-align:-2px}
 #ddlg{max-height:88vh;overflow:auto;width:min(94vw,460px)}
@@ -428,12 +449,24 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
  </div>
 </section>
 <dialog id="tocd"><div class="toch"><h3>فهرس الكتاب</h3><button class="ib" id="tocx" aria-label="إغلاق"><svg class="i"><use href="#i-close"/></svg></button></div><div class="tocbar"><input id="tocq" type="search" placeholder="ابحث في الفهرس…" autocomplete="off"><input id="tocp" type="number" min="1" placeholder="صفحة"><button class="btn sec" id="tocgo">انتقال</button></div><button class="btn sec" id="tocscan">جلب الموضوعات من صفحات الفهرس</button><div id="tocl"></div></dialog>
-<dialog id="bd"><h3>إضافة كتاب من الجهاز</h3>
- <div class="sub" style="white-space:normal;line-height:1.7">اختر ملف PDF واحد أو عدة ملفات، أو مجلدًا كاملًا (يُنشأ له مجلد في المكتبة تجد كتبه بداخله).</div>
+<dialog id="bd"><h3>إضافة إلى الكتب</h3>
+ <div class="sub" style="white-space:normal;line-height:1.7">اختر ملف PDF واحد أو عدة ملفات، أو مجلدًا كاملًا من جهازك، أو أنشئ مجموعة جديدة لتنظيم كتبك.</div>
  <div class="row" style="margin-top:12px"><button class="btn" id="bfb" style="flex:1"><svg class="i"><use href="#i-book"/></svg> ملف / عدة ملفات</button><button class="btn sec" id="bfd" style="flex:1"><svg class="i"><use href="#i-folder"/></svg> مجلد</button></div>
+ <div class="row" style="margin-top:8px"><button class="btn sec" id="bnewf" style="flex:1"><svg class="i"><use href="#i-plus"/></svg> إنشاء مجموعة جديدة</button></div>
  <input type="file" id="bfm" accept="application/pdf,.pdf" multiple hidden><input type="file" id="bfo" webkitdirectory hidden>
  <div class="row" style="margin-top:10px"><button class="btn sec" id="bno" style="flex:1">إغلاق</button></div>
 </dialog>
+<dialog id="nfdlg"><h3>إنشاء مجموعة كتب جديدة</h3>
+ <input id="nfnm" placeholder="اسم المجموعة (مثال: روايات، برمجة، دراسة)">
+ <div class="row" style="margin-top:10px"><button class="btn" id="nfok">إنشاء</button><button class="btn sec" id="nfno">إلغاء</button></div>
+</dialog>
+<dialog id="mvbdlg"><h3 id="mvb-t">نقل الكتاب إلى مجموعة</h3>
+ <div class="sub" id="mvb-s" style="white-space:normal;line-height:1.5"></div>
+ <div id="mvblist"></div>
+ <div class="row" style="margin-top:10px"><button class="btn sec" id="mvb-new" style="flex:1"><svg class="i"><use href="#i-plus"/></svg> مجموعة جديدة</button><button class="btn sec" id="mvb-no">إغلاق</button></div>
+</dialog>
+<div id="bdropbar" hidden></div>
+<div id="bdrag-ghost" hidden><img alt=""><span></span></div>
 <dialog id="adlg"><h3>إعدادات وضع الصوت</h3>
  <div class="sub" style="white-space:normal;line-height:1.8">وضع الصوت يشغّل صوت الفيديو عبر عنصر صوت عادي فيستمر مع إغلاق الشاشة وفي الخلفية على الهاتف. يبحث التطبيق تلقائيًا عن خوادم عامة تعمل (Invidious / Piped) ويجرّبها معًا ويتذكّر آخر خادم نجح. هذه خوادم خارجية غير رسمية قد تتعطل أو تُحجب في أي وقت، وقد يخالف استخدامها شروط يوتيوب، فاستخدمها على مسؤوليتك. إن نشرتَ وسيط Cloudflare (worker.js) وأدخلته في نافذة إضافة كتاب فيُستخدم تلقائيًا لتجاوز قيود CORS.</div>
  <label class="sub">خوادم إضافية خاصة بك (اختياري، سطر لكل خادم)</label>
@@ -453,7 +486,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
  <div class="sub" style="white-space:normal;line-height:1.6;margin-top:8px">يُحفظ التنزيل محليًا في المكتبة ويعمل دون إنترنت.</div>
  <div class="row" style="margin-top:10px"><button class="btn" id="dgo" disabled>تنزيل</button><button class="btn sec" id="dno">إلغاء</button></div></dialog>
 <div id="dlbar" hidden><div class="dlt"><span id="dlt"></span><button class="ib" id="dlx" aria-label="إلغاء التنزيل"><svg class="i"><use href="#i-close"/></svg></button></div><div class="dlbg"><i id="dlp"></i></div></div>
-<div id="cmenu" class="pop" hidden><button class="mi ed" id="cm-edit"><svg class="i"><use href="#i-edit"/></svg> تعديل الاسم</button><button class="mi dn" id="cm-del"><svg class="i"><use href="#i-trash"/></svg> حذف</button></div>
+<div id="cmenu" class="pop" hidden><button class="mi ed" id="cm-move" hidden><svg class="i"><use href="#i-folder"/></svg> نقل إلى مجموعة</button><button class="mi ed" id="cm-out" hidden><svg class="i"><use href="#i-ext"/></svg> إخراج من المجموعة</button><button class="mi ed" id="cm-edit"><svg class="i"><use href="#i-edit"/></svg> تعديل الاسم</button><button class="mi dn" id="cm-del"><svg class="i"><use href="#i-trash"/></svg> حذف</button></div>
 <div id="offb" hidden><span>لا يوجد اتصال بالإنترنت. الكتب والمحتوى المحلي (المنزّل) يعملان، أما يوتيوب فيحتاج اتصالًا.</span><button class="ib" id="offx" type="button" aria-label="إغلاق"><svg class="i"><use href="#i-close"/></svg></button></div>
 <input type="file" id="sqlfi" accept=".sqlite,.sqlite3,.db,application/x-sqlite3,application/vnd.sqlite3" hidden>
 <dialog id="syncdiff">
@@ -684,9 +717,10 @@ function loadPdfjs(){return pdfReady||(pdfReady=new Promise((res,rej)=>{const sc
 async function mkThumb(pdf){const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:240/v0.width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return c.toDataURL('image/jpeg',.7)}
 const bkPct=b=>b.done?100:(b.pages>1?Math.round((b.page-1)/(b.pages-1)*100):0),fTitle=id=>(bfs.find(f=>f.id===id)||{}).title||'',bkCount=n=>n===1?'كتاب واحد':n===2?'كتابان':(n>=3&&n<=10?n+' كتب':n+' كتاب');
 function bCard(b,showFolder){const pct=bkPct(b);
- return `<div class="card${b.done?' bdone':''}" data-id="${b.id}"><div class="th bk" data-a="open"><img data-t="${b.id}" alt=""><button class="fv${b.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(b.fav?'starf':'star')}</button><button class="bdn${b.done?' on':''}" data-a="done" aria-label="${b.done?'إلغاء تمييز القراءة':'تمييز كمقروء'}" title="${b.done?'تمت قراءته':'تمييز كمقروء'}">${ic('check')}</button><div class="pgs"><i style="width:${pct}%"></i></div></div><div class="cb"><h3>${esc(b.title)}</h3><div class="sub">${b.done?'تمت القراءة • '+b.pages+' صفحة':(b.page>1?'صفحة '+b.page+' من '+b.pages+' • '+pct+'%':b.pages+' صفحة')}${b.size?' • '+(b.size/1048576).toFixed(1)+' MB':''}${showFolder&&b.fid?' • '+esc(fTitle(b.fid)):''}</div><div class="row"><button class="btn" data-a="open">${ic('book')} ${b.done?'إعادة':(b.page>1?'متابعة':'قراءة')}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
+ return `<div class="card${b.done?' bdone':''}" data-id="${b.id}"><div class="th bk" data-a="open"><img data-t="${b.id}" alt="" draggable="false"><button class="fv${b.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(b.fav?'starf':'star')}</button><button class="bdn${b.done?' on':''}" data-a="done" aria-label="${b.done?'إلغاء تمييز القراءة':'تمييز كمقروء'}" title="${b.done?'تمت قراءته':'تمييز كمقروء'}">${ic('check')}</button><div class="pgs"><i style="width:${pct}%"></i></div></div><div class="cb"><h3>${esc(b.title)}</h3><div class="sub">${b.done?'تمت القراءة • '+b.pages+' صفحة':(b.page>1?'صفحة '+b.page+' من '+b.pages+' • '+pct+'%':b.pages+' صفحة')}${b.size?' • '+(b.size/1048576).toFixed(1)+' MB':''}${showFolder&&b.fid?' • '+esc(fTitle(b.fid)):''}</div><div class="row"><button class="btn" data-a="open">${ic('book')} ${b.done?'إعادة':(b.page>1?'متابعة':'قراءة')}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
 function fCard(f){const bs=bks.filter(b=>b.fid===f.id),n=bs.length,avg=n?Math.round(bs.reduce((a,b)=>a+bkPct(b),0)/n):0,last=bs.find(b=>b.id===f.last);
- return `<div class="card" data-id="${f.id}" data-k="fd"><div class="th bk" data-a="open"><div class="mos n${Math.min(4,n)||1}">${bs.slice(0,4).map(b=>`<img data-t="${b.id}" alt="">`).join('')}</div><button class="fv${f.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(f.fav?'starf':'star')}</button><span class="bd">${ic('folder')} ${bkCount(n)}</span><div class="pgs"><i style="width:${avg}%"></i></div></div><div class="cb"><h3>${esc(f.title)}</h3><div class="sub">${last?'آخر قراءة: '+esc(last.title):'لم تبدأ بعد'} • ${avg}%</div><div class="row"><button class="btn" data-a="${last?'cont':'open'}">${ic(last?'book':'folder')} ${last?'متابعة':'فتح'}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
+ const mos=n?`<div class="mos n${Math.min(4,n)}">${bs.slice(0,4).map(b=>`<img data-t="${b.id}" alt="" draggable="false">`).join('')}</div>`:`<div class="mos n1 empty">${ic('folder')}</div>`;
+ return `<div class="card" data-id="${f.id}" data-k="fd"><div class="th bk" data-a="open">${mos}<button class="fv${f.fav?' on':''}" data-a="fav" aria-label="مفضلة">${ic(f.fav?'starf':'star')}</button><span class="bd">${ic('folder')} ${bkCount(n)}</span><div class="pgs"><i style="width:${avg}%"></i></div></div><div class="cb"><h3>${esc(f.title)}</h3><div class="sub">${last?'آخر قراءة: '+esc(last.title):(n?'لم تبدأ بعد':'مجموعة فارغة')} • ${avg}%</div><div class="row"><button class="btn" data-a="${last?'cont':'open'}">${ic(last?'book':'folder')} ${last?'متابعة':'فتح'}</button><button class="btn sec" data-a="menu" aria-label="المزيد">${ic('dots')}</button></div></div></div>`}
 function renderB(){if(bfOpen&&!bfs.some(f=>f.id===bfOpen))bfOpen=null;
  const fo=bfOpen?bfs.find(f=>f.id===bfOpen):null,tb=tk(qs.b),items=[];
  if(fo)bks.forEach(b=>{if(b.fid===fo.id)items.push({k:'bk',o:b})});
@@ -1197,13 +1231,15 @@ $('#mi-dir').onclick=()=>{closeMenus();$('#rdr').click()};
 $('#mi-view').onclick=()=>{closeMenus();$('#rvm').click()};
 document.querySelectorAll('#rmenu .swb').forEach(b=>b.onclick=()=>{setRmode(b.dataset.m);rmUI()});
 let cm=null;
-function cardMenu(btn,obj,kind){const m=$('#cmenu');if(!m.hidden&&cm&&cm.obj===obj){m.hidden=true;return}cm={obj,kind};placeMenu(m,btn)}
+function cardMenu(btn,obj,kind){const m=$('#cmenu');if(!m.hidden&&cm&&cm.obj===obj){m.hidden=true;return}cm={obj,kind};$('#cm-move').hidden=kind!=='bk';$('#cm-out').hidden=!(kind==='bk'&&obj.fid);placeMenu(m,btn)}
+$('#cm-move').onclick=()=>{closeMenus();if(cm&&cm.kind==='bk')openMoveBook(cm.obj)};
+$('#cm-out').onclick=()=>{closeMenus();if(cm&&cm.kind==='bk')moveBookTo(cm.obj,null)};
 $('#cm-edit').onclick=()=>{closeMenus();if(cm)ren(cm.obj,cm.kind)};
 $('#cm-del').onclick=()=>{closeMenus();if(!cm)return;cm.kind==='pl'?delP(cm.obj):cm.kind==='fd'?delF(cm.obj):delB(cm.obj)};
 function _markDel(k,o){if(!o||!o.id)return;syncMeta.deleted[k]=syncMeta.deleted[k]||{};syncMeta.deleted[k][o.id]={id:o.id,title:o.title||'',deletedAt:Date.now()};_itemSnap[k].delete(o.id);_saveSyncMeta()}
 function delP(p){if(confirm('حذف «'+p.title+'» وتقدّمك فيها؟')){if(cur&&cur.id==p.id){try{player.stopVideo()}catch(e){}cur=null;$('#mini').style.display='none'}if(LS('lastPl')===p.id)SV('lastPl',null);_markDel('pls',p);pls=pls.filter(x=>x!=p);if(p.local)(p.vids||[]).forEach(delLocal);save();render()}}
 async function delB(b){if(confirm('حذف «'+b.title+'» ونسخته المحفوظة وتقدّمك؟')){await fdel(b.id);await fdel('t'+b.id);if(LS('lastBk')===b.id)SV('lastBk',null);_markDel('bks',b);bks=bks.filter(x=>x!=b);SV('bks',bks);
- if(b.fid&&!bks.some(x=>x.fid===b.fid)){const fd=bfs.find(f=>f.id===b.fid);if(fd)_markDel('bfs',fd);bfs=bfs.filter(f=>f.id!==b.fid);SV('bfs',bfs);if(bfOpen===b.fid){bfOpen=null;SV('bfo',null)}}renderB()}}
+ if(b.fid){const fd=bfs.find(f=>f.id===b.fid);if(fd&&fd.last===b.id){fd.last=null;SV('bfs',bfs)}}renderB()}}
 async function delF(f){const bs=bks.filter(b=>b.fid===f.id);if(confirm('حذف المجلد «'+f.title+'» وجميع كتبه ('+bs.length+') من الجهاز؟')){for(const b of bs){await fdel(b.id);await fdel('t'+b.id);_markDel('bks',b);if(LS('lastBk')===b.id)SV('lastBk',null)}
  _markDel('bfs',f);bks=bks.filter(b=>b.fid!==f.id);bfs=bfs.filter(x=>x!==f);SV('bks',bks);SV('bfs',bfs);if(bfOpen===f.id){bfOpen=null;SV('bfo',null)}renderB()}}
 // ---- books: import several PDFs / a whole folder, and rebuild a missing cover
@@ -1246,7 +1282,7 @@ async function importBooks(list){const fs=[...list].filter(isPdfFile);if(!fs.len
    }else{
     const id='b'+rid_()+i;
     await fput(id,new Blob([f],{type:'application/pdf'}));await fput('t'+id,tn);
-    let fid;if(g){let fo=fmap.get(g);if(!fo){fo={id:'f'+rid_()+i,title:g.title,fav:false,last:null};fmap.set(g,fo);bfs.splice(fins++,0,fo);SV('bfs',bfs)}fid=fo.id}
+    let fid;if(g){let fo=fmap.get(g);if(!fo){fo={id:'f'+rid_()+i,title:g.title,fav:false,last:null};fmap.set(g,fo);bfs.splice(fins++,0,fo);SV('bfs',bfs)}fid=fo.id}else if(bfOpen&&bfs.some(x=>x.id===bfOpen)){fid=bfOpen}
     const ttl=(dup&&dupPolicy==='both')?(stripExt(f.name)+' (نسخة)'):stripExt(f.name);
     bks.splice(ins++,0,{id,title:ttl,pages:n,page:1,y:0,zoom:1,off:true,url:'',size:f.size,fid});SV('bks',bks);ok++;renderB();
    }}
@@ -1256,6 +1292,88 @@ $('#bfback').onclick=()=>bfSet(null);
 $('#bfb').onclick=()=>$('#bfm').click();$('#bfd').onclick=()=>$('#bfo').click();
 [$('#bfm'),$('#bfo')].forEach(inp=>inp.onchange=async()=>{const fs=[...inp.files];inp.value='';$('#bd').close();if(fs.length)await importBooks(fs)});
 let bfs=LS('bfs')||[],bfOpen=LS('bfo')||null;function bfSet(id){bfOpen=id||null;SV('bfo',bfOpen);renderB()}
+// ---- book groups: create, move between groups / remove to root, and long-press drag & drop
+let mvbTarget=null,nfForBook=null,nfForPair=null;
+function createBookGroup(name){const t=(name||'').trim();if(!t)return null;const fo={id:'f'+rid_(),title:t,fav:false,last:null};bfs.unshift(fo);SV('bfs',bfs);renderB();return fo}
+function openNewGroup(forBook,forPair){nfForBook=forBook||null;nfForPair=forPair||null;$('#nfnm').value='';$('#nfdlg').showModal();setTimeout(()=>$('#nfnm').focus(),60)}
+$('#bnewf').onclick=()=>{$('#bd').close();openNewGroup(null)};
+$('#nfno').onclick=()=>{nfForBook=null;nfForPair=null;$('#nfdlg').close()};
+$('#nfnm').onkeydown=e=>{if(e.key==='Enter')$('#nfok').click()};
+$('#nfok').onclick=()=>{const t=$('#nfnm').value.trim();if(!t){toast('اكتب اسم المجموعة');return}
+ const fo=createBookGroup(t);$('#nfdlg').close();
+ if(nfForPair&&nfForPair.length){const pair=nfForPair;nfForPair=null;pair.forEach(b=>{if(b.fid){const oldF=bfs.find(f=>f.id===b.fid);if(oldF&&oldF.last===b.id)oldF.last=null}b.fid=fo.id});SV('bfs',bfs);SV('bks',bks);renderB();toast('تم إنشاء المجموعة «'+fo.title+'» وضم '+bkCount(pair.length))}
+ else if(nfForBook){const b=nfForBook;nfForBook=null;moveBookTo(b,fo.id)}
+ else toast('تم إنشاء المجموعة «'+fo.title+'»')};
+function moveBookTo(b,fid){if(!b)return;const target=fid||undefined,prev=b.fid||undefined;
+ if(prev===target){toast(target?'الكتاب موجود بالفعل في هذه المجموعة':'الكتاب بالفعل خارج المجموعات');return}
+ if(prev){const oldF=bfs.find(f=>f.id===prev);if(oldF&&oldF.last===b.id){oldF.last=null;SV('bfs',bfs)}}
+ if(target)b.fid=target;else delete b.fid;
+ SV('bks',bks);renderB();if(tab==='h')renderH();
+ if(target){const fo=bfs.find(f=>f.id===target);toast('تم نقل «'+b.title+'» إلى «'+(fo?fo.title:'المجموعة')+'»')}
+ else toast('تم إخراج «'+b.title+'» إلى المكتبة الرئيسية')}
+function openMoveBook(b){mvbTarget=b;$('#mvb-t').textContent='نقل الكتاب';$('#mvb-s').textContent=b.title;
+ const l=$('#mvblist'),curFid=b.fid||null;
+ const rows=[`<button class="mvbi${!curFid?' on':''}" data-fid=""><svg class="i"><use href="#i-home"/></svg><b>المكتبة الرئيسية (بدون مجموعة)</b><small>${!curFid?'الحالي':''}</small></button>`];
+ bfs.forEach(f=>{const cnt=bks.filter(x=>x.fid===f.id).length,on=curFid===f.id;
+  rows.push(`<button class="mvbi${on?' on':''}" data-fid="${f.id}"><svg class="i"><use href="#i-folder"/></svg><b>${esc(f.title)}</b><small>${on?'الحالي':bkCount(cnt)}</small></button>`)});
+ l.innerHTML=rows.join('');$('#mvbdlg').showModal()}
+$('#mvblist').onclick=e=>{const btn=e.target.closest('.mvbi');if(!btn||!mvbTarget)return;const fid=btn.dataset.fid||null,b=mvbTarget;mvbTarget=null;$('#mvbdlg').close();moveBookTo(b,fid)};
+$('#mvb-new').onclick=()=>{const b=mvbTarget;mvbTarget=null;$('#mvbdlg').close();openNewGroup(b)};
+$('#mvb-no').onclick=()=>{mvbTarget=null;$('#mvbdlg').close()};
+// long-press drag & drop for books (move to group, remove to root, or drop on another book to create group)
+const bdropbar=$('#bdropbar'),bghost=$('#bdrag-ghost');
+let bdrag=null,bsuppressClick=false;
+function _bdragClearOver(){document.querySelectorAll('.drop-over,.drop-over-book').forEach(el=>{el.classList.remove('drop-over');el.classList.remove('drop-over-book')})}
+function _bdragHit(x,y){const els=document.elementsFromPoint(x,y);
+ for(const el of els){
+  const dz=el.closest&&el.closest('.bdropz[data-drop]');
+  if(dz)return{el:dz,cls:'drop-over',type:'move',fid:dz.dataset.drop==='__root__'?null:dz.dataset.drop};
+  if(bdrag&&bdrag.book.fid&&el.closest&&el.closest('#bfback'))return{el:$('#bfback'),cls:'drop-over',type:'move',fid:null};
+  const fd=el.closest&&el.closest('#bgrid .card[data-k=fd]');
+  if(fd&&bdrag&&fd.dataset.id!==bdrag.book.fid)return{el:fd,cls:'drop-over',type:'move',fid:fd.dataset.id};
+  const bc=el.closest&&el.closest('#bgrid .card:not([data-k=fd])');
+  if(bc&&bdrag&&bc!==bdrag.card)return{el:bc,cls:'drop-over-book',type:'group',bookId:bc.dataset.id}}
+ return null}
+function _bdragStart(d){d.active=true;bsuppressClick=true;if(navigator.vibrate)try{navigator.vibrate(35)}catch(e){}
+ closeMenus();d.card.classList.add('dragging');document.body.classList.add('bk-dragging');
+ const img=d.card.querySelector('img'),gimg=bghost.querySelector('img');
+ if(img&&img.src){gimg.src=img.src;gimg.hidden=false}else gimg.hidden=true;
+ bghost.querySelector('span').textContent=d.book.title;bghost.hidden=false;bghost.style.left=d.lx+'px';bghost.style.top=d.ly+'px';
+ const parts=[];
+ if(d.book.fid){parts.push(`<div class="bdropz" data-drop="__root__">${ic('home')}<span>إخراج إلى المكتبة الرئيسية</span></div>`);
+  bfs.filter(f=>f.id!==d.book.fid).forEach(f=>parts.push(`<div class="bdropz" data-drop="${f.id}">${ic('folder')}<span>${esc(f.title)}</span></div>`))}
+ else{parts.push(`<span class="bdhint">${ic('folder')} أسقط فوق مجموعة للإضافة، أو فوق كتاب آخر لإنشاء مجموعة جديدة</span>`)}
+ bdropbar.innerHTML=parts.join('');bdropbar.hidden=false;
+ if(!d.book.fid)document.querySelectorAll('#bgrid .card[data-k=fd]').forEach(el=>el.classList.add('drop-ready'))}
+function _bdragEnd(doDrop){if(!bdrag)return;clearTimeout(bdrag.timer);const d=bdrag;bdrag=null;
+ if(d.active){const hit=doDrop&&d.hit?d.hit:null;d.card.classList.remove('dragging');document.body.classList.remove('bk-dragging');
+  bghost.hidden=true;bdropbar.hidden=true;bdropbar.innerHTML='';_bdragClearOver();
+  document.querySelectorAll('#bgrid .card.drop-ready').forEach(el=>el.classList.remove('drop-ready'));
+  if(hit){if(hit.type==='move')moveBookTo(d.book,hit.fid);
+   else if(hit.type==='group'){const other=bks.find(x=>x.id==hit.bookId);
+    if(other&&other.id!==d.book.id){if(other.fid)moveBookTo(d.book,other.fid);else openNewGroup(null,[other,d.book])}}}
+  setTimeout(()=>{bsuppressClick=false},120)}}
+$('#bgrid').addEventListener('dragstart',e=>e.preventDefault());
+$('#bgrid').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.target.closest('[data-a=fav],[data-a=done],[data-a=menu]'))return;
+ const card=e.target.closest('.card');if(!card||card.dataset.k==='fd')return;
+ const book=bks.find(x=>x.id==card.dataset.id);if(!book)return;
+ _bdragEnd(false);
+ const d={book,card,pid:e.pointerId,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,active:false,hit:null,timer:null};
+ d.timer=setTimeout(()=>{if(bdrag===d)_bdragStart(d)},280);
+ bdrag=d});
+window.addEventListener('pointermove',e=>{if(!bdrag||e.pointerId!==bdrag.pid)return;
+ bdrag.lx=e.clientX;bdrag.ly=e.clientY;
+ if(!bdrag.active){if(Math.hypot(e.clientX-bdrag.sx,e.clientY-bdrag.sy)>16)_bdragEnd(false);return}
+ e.preventDefault();
+ bghost.style.left=e.clientX+'px';bghost.style.top=e.clientY+'px';
+ const hit=_bdragHit(e.clientX,e.clientY);_bdragClearOver();bdrag.hit=hit;
+ if(hit)hit.el.classList.add(hit.cls)});
+window.addEventListener('pointerup',e=>{if(bdrag&&e.pointerId===bdrag.pid)_bdragEnd(true)});
+window.addEventListener('pointercancel',e=>{if(bdrag&&e.pointerId===bdrag.pid&&!bdrag.active)_bdragEnd(false)});
+window.addEventListener('touchmove',e=>{if(bdrag&&bdrag.active)e.preventDefault()},{passive:false});
+$('#bgrid').addEventListener('contextmenu',e=>{if(bdrag)e.preventDefault()});
+$('#bgrid').addEventListener('click',e=>{if(bsuppressClick){e.preventDefault();e.stopPropagation();bsuppressClick=false}},true);
 const regen=new Set();
 async function regenThumb(id,img){if(regen.has(id))return;regen.add(id);try{await loadPdfjs();const f=await fget(id);if(!f)return;const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,tn=await mkThumb(pdf);pdf.destroy();await fput('t'+id,tn);if(img)img.src=tn}catch(e){}}
 // ---- YouTube player errors
